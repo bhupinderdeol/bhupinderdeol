@@ -1,0 +1,934 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Noteora Studio — Notes & Video Generator</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            accent: {
+              DEFAULT: '#6366f1',
+              hover: '#4f46e5',
+              soft: 'rgba(99, 102, 241, 0.14)'
+            }
+          },
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif']
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+
+    :root {
+      --bg-app: #f8fafc;
+      --bg-sidebar: #f1f5f9;
+      --bg-card: #ffffff;
+      --border-subtle: #e2e8f0;
+      --text-main: #0f172a;
+      --text-muted: #64748b;
+    }
+
+    html.dark {
+      --bg-app: #0f172a;
+      --bg-sidebar: #1e293b;
+      --bg-card: #162032;
+      --border-subtle: #334155;
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+    }
+
+    html.amoled {
+      --bg-app: #000000;
+      --bg-sidebar: #080808;
+      --bg-card: #0d0d0d;
+      --border-subtle: #1f1f1f;
+      --text-main: #ffffff;
+      --text-muted: #888888;
+    }
+
+    body {
+      background-color: var(--bg-app);
+      color: var(--text-main);
+      font-family: 'Inter', system-ui, sans-serif;
+      transition: background-color 0.2s ease, color 0.2s ease;
+      overscroll-behavior: none;
+    }
+
+    .surface-sidebar { background-color: var(--bg-sidebar); border-color: var(--border-subtle); }
+    .surface-card { background-color: var(--bg-card); border-color: var(--border-subtle); }
+    .border-theme { border-color: var(--border-subtle); }
+    .text-muted { color: var(--text-muted); }
+
+    /* Rich Editor Styling */
+    #editor:empty:before {
+      content: attr(data-placeholder);
+      color: var(--text-muted);
+      pointer-events: none;
+    }
+    #editor h1 { font-size: 1.75rem; font-weight: 700; margin: 0.75rem 0 0.4rem; line-height: 1.25; }
+    #editor h2 { font-size: 1.35rem; font-weight: 600; margin: 0.65rem 0 0.35rem; line-height: 1.3; }
+    #editor ul { list-style-type: disc; padding-left: 1.5rem; margin: 0.5rem 0; }
+    #editor ol { list-style-type: decimal; padding-left: 1.5rem; margin: 0.5rem 0; }
+    #editor table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 0.75rem 0;
+      font-size: 0.925rem;
+    }
+    #editor th, #editor td {
+      border: 1px solid var(--border-subtle);
+      padding: 0.5rem 0.65rem;
+      min-width: 70px;
+      text-align: left;
+    }
+    #editor th {
+      background-color: rgba(99, 102, 241, 0.12);
+      font-weight: 600;
+    }
+
+    .checklist-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 0.55rem;
+      margin: 0.35rem 0;
+    }
+    .checklist-item input[type="checkbox"] {
+      margin-top: 0.28rem;
+      width: 1.05rem;
+      height: 1.05rem;
+      accent-color: #6366f1;
+      cursor: pointer;
+    }
+    .checklist-item.checked .check-text {
+      text-decoration: line-through;
+      opacity: 0.55;
+    }
+
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+  </style>
+</head>
+<body class="h-dvh w-screen overflow-hidden flex flex-col select-none">
+
+  <!-- Top App Bar -->
+  <header class="h-14 border-b border-theme surface-sidebar px-3 sm:px-5 flex items-center justify-between gap-2 shrink-0 z-30">
+    <div class="flex items-center gap-2.5">
+      <button id="toggleSidebarBtn" class="p-2 rounded-xl hover:bg-indigo-500/15 transition" title="Toggle Notebooks">
+        <i data-lucide="panel-left" class="w-5 h-5"></i>
+      </button>
+      <div class="flex items-center gap-2">
+        <div class="w-8 h-8 rounded-xl bg-indigo-600 flex items-center justify-center text-white font-bold shadow-sm">
+          N
+        </div>
+        <div>
+          <h1 class="font-bold text-base leading-none tracking-tight">Noteora Studio</h1>
+          <span id="saveStatus" class="text-[11px] text-muted">All changes saved</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Search Bar -->
+    <div class="flex-1 max-w-md mx-2">
+      <div class="relative">
+        <i data-lucide="search" class="w-4 h-4 text-muted absolute left-3 top-1/2 -translate-y-1/2"></i>
+        <input id="searchInput" type="text" placeholder="Search notes & tags..."
+          class="w-full pl-9 pr-3 py-1.5 text-sm rounded-xl border border-theme surface-card focus:outline-none focus:ring-2 focus:ring-indigo-500/50" />
+      </div>
+    </div>
+
+    <!-- Video Studio Button + Theme & Export -->
+    <div class="flex items-center gap-1.5">
+      <button id="openVideoStudioBtn" class="px-3 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold flex items-center gap-1.5 shadow-sm transition">
+        <i data-lucide="video" class="w-4 h-4"></i>
+        <span>Video Generator</span>
+      </button>
+      <button id="themeCycleBtn" class="px-2.5 py-1.5 rounded-xl border border-theme surface-card hover:border-indigo-500/50 text-xs font-medium flex items-center gap-1.5 transition" title="Switch Theme">
+        <i id="themeIcon" data-lucide="moon" class="w-4 h-4 text-indigo-400"></i>
+        <span id="themeLabel" class="hidden sm:inline">Dark</span>
+      </button>
+      <button id="exportNoteBtn" class="p-2 rounded-xl border border-theme surface-card hover:border-indigo-500/50 transition" title="Export Current Note (.html)">
+        <i data-lucide="download" class="w-4 h-4"></i>
+      </button>
+    </div>
+  </header>
+
+  <!-- Main Workspace -->
+  <div class="flex-1 flex overflow-hidden relative">
+
+    <!-- Sidebar: Notebooks & Pages -->
+    <aside id="sidebar" class="w-72 border-r border-theme surface-sidebar flex flex-col shrink-0 transition-all duration-200 absolute md:static inset-y-0 left-0 z-20 -translate-x-full md:translate-x-0">
+      <div class="p-3 border-b border-theme">
+        <div class="flex items-center justify-between mb-2">
+          <span class="text-xs font-semibold uppercase tracking-wider text-muted">Notebooks</span>
+          <button id="addNotebookBtn" class="text-xs text-indigo-400 hover:text-indigo-300 font-medium flex items-center gap-1">
+            <i data-lucide="folder-plus" class="w-3.5 h-3.5"></i> New
+          </button>
+        </div>
+        <div id="notebookList" class="flex flex-wrap gap-1.5"></div>
+      </div>
+
+      <div class="p-3 flex items-center justify-between border-b border-theme">
+        <span id="currentNotebookTitle" class="text-sm font-semibold truncate">Personal</span>
+        <button id="newNoteBtn" class="px-3 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold flex items-center gap-1.5 shadow-sm transition">
+          <i data-lucide="plus" class="w-3.5 h-3.5"></i> New Page
+        </button>
+      </div>
+
+      <div id="notesList" class="flex-1 overflow-y-auto p-2.5 space-y-1.5"></div>
+    </aside>
+
+    <div id="sidebarBackdrop" class="fixed inset-0 bg-black/50 z-10 hidden md:hidden"></div>
+
+    <!-- Editor Area -->
+    <main class="flex-1 flex flex-col overflow-hidden">
+      <div class="border-b border-theme surface-sidebar px-3 py-1.5 flex items-center gap-1 overflow-x-auto no-scrollbar shrink-0">
+        <button onclick="execCmd('formatBlock', 'H1')" class="px-2 py-1 rounded-lg hover:bg-indigo-500/15 text-xs font-bold" title="Heading 1">H1</button>
+        <button onclick="execCmd('formatBlock', 'H2')" class="px-2 py-1 rounded-lg hover:bg-indigo-500/15 text-xs font-bold" title="Heading 2">H2</button>
+        <button onclick="execCmd('formatBlock', 'P')" class="px-2 py-1 rounded-lg hover:bg-indigo-500/15 text-xs" title="Paragraph">P</button>
+        <div class="w-px h-4 bg-slate-500/30 mx-1"></div>
+
+        <button onclick="execCmd('bold')" class="p-1.5 rounded-lg hover:bg-indigo-500/15" title="Bold"><i data-lucide="bold" class="w-4 h-4"></i></button>
+        <button onclick="execCmd('italic')" class="p-1.5 rounded-lg hover:bg-indigo-500/15" title="Italic"><i data-lucide="italic" class="w-4 h-4"></i></button>
+        <button onclick="execCmd('underline')" class="p-1.5 rounded-lg hover:bg-indigo-500/15" title="Underline"><i data-lucide="underline" class="w-4 h-4"></i></button>
+        <button onclick="highlightSelection()" class="p-1.5 rounded-lg hover:bg-indigo-500/15 text-amber-400" title="Highlight"><i data-lucide="highlighter" class="w-4 h-4"></i></button>
+
+        <label class="p-1.5 rounded-lg hover:bg-indigo-500/15 cursor-pointer flex items-center" title="Text Color">
+          <i data-lucide="palette" class="w-4 h-4 text-indigo-400"></i>
+          <input type="color" value="#6366f1" onchange="execCmd('foreColor', this.value)" class="w-0 h-0 opacity-0" />
+        </label>
+
+        <div class="w-px h-4 bg-slate-500/30 mx-1"></div>
+
+        <button onclick="execCmd('insertUnorderedList')" class="p-1.5 rounded-lg hover:bg-indigo-500/15" title="Bulleted List"><i data-lucide="list" class="w-4 h-4"></i></button>
+        <button onclick="execCmd('insertOrderedList')" class="p-1.5 rounded-lg hover:bg-indigo-500/15" title="Numbered List"><i data-lucide="list-ordered" class="w-4 h-4"></i></button>
+        <button onclick="insertChecklist()" class="p-1.5 rounded-lg hover:bg-indigo-500/15" title="Interactive Checklist"><i data-lucide="check-square" class="w-4 h-4"></i></button>
+        <button onclick="insertTable()" class="p-1.5 rounded-lg hover:bg-indigo-500/15" title="Insert Table"><i data-lucide="table" class="w-4 h-4"></i></button>
+
+        <div class="w-px h-4 bg-slate-500/30 mx-1"></div>
+
+        <button id="openSketchBtn" class="px-2.5 py-1 rounded-lg bg-indigo-500/15 hover:bg-indigo-500/25 text-indigo-400 text-xs font-semibold flex items-center gap-1.5 shrink-0 transition">
+          <i data-lucide="pen-tool" class="w-3.5 h-3.5"></i> Sketch Pad
+        </button>
+
+        <div class="ml-auto flex items-center gap-1">
+          <button id="pinNoteBtn" class="p-1.5 rounded-lg hover:bg-indigo-500/15" title="Pin Note">
+            <i data-lucide="pin" class="w-4 h-4"></i>
+          </button>
+          <button id="deleteNoteBtn" class="p-1.5 rounded-lg hover:bg-rose-500/15 text-rose-400" title="Delete Note">
+            <i data-lucide="trash-2" class="w-4 h-4"></i>
+          </button>
+        </div>
+      </div>
+
+      <div class="flex-1 overflow-y-auto px-4 sm:px-10 py-6 max-w-4xl w-full mx-auto select-text">
+        <div class="flex items-center gap-2 text-xs text-muted mb-2">
+          <span id="noteMetaDate">Today</span>
+          <span>•</span>
+          <input id="noteTagsInput" type="text" placeholder="Add tags (comma separated)..."
+            class="bg-transparent focus:outline-none text-indigo-400 placeholder:text-slate-500 flex-1" />
+        </div>
+
+        <input id="noteTitleInput" type="text" placeholder="Untitled Page"
+          class="w-full text-2xl sm:text-3xl font-bold bg-transparent focus:outline-none mb-4 tracking-tight" />
+
+        <div id="editor" contenteditable="true"
+          data-placeholder="Start typing, add checklists/tables, sketch, or generate an animated video..."
+          class="min-h-[55vh] text-base leading-relaxed focus:outline-none pb-24">
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <!-- Video Generator Studio Modal -->
+  <div id="videoModal" class="fixed inset-0 bg-black/80 backdrop-blur-sm z-50 hidden flex items-center justify-center p-3 overflow-y-auto">
+    <div class="surface-card border border-theme rounded-2xl w-full max-w-4xl overflow-hidden shadow-2xl my-auto">
+      <div class="px-5 py-3.5 border-b border-theme flex items-center justify-between">
+        <div class="flex items-center gap-2">
+          <i data-lucide="film" class="w-5 h-5 text-indigo-400"></i>
+          <h2 class="font-bold text-base">Noteora Video Generator</h2>
+          <span class="text-[11px] px-2 py-0.5 rounded-full bg-indigo-500/15 text-indigo-300 font-medium">Canvas + MediaRecorder</span>
+        </div>
+        <button id="closeVideoModalBtn" class="p-1.5 rounded-lg hover:bg-rose-500/15 text-muted hover:text-rose-400">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12">
+        <!-- Controls -->
+        <div class="lg:col-span-5 p-4 border-b lg:border-b-0 lg:border-r border-theme space-y-3.5">
+          <div>
+            <label class="block text-xs font-semibold uppercase tracking-wider text-muted mb-1">Video Headline / Title</label>
+            <input id="vidTitle" type="text" value="Noteora Launch Reel"
+              class="w-full px-3 py-2 text-sm rounded-xl border border-theme surface-sidebar focus:outline-none focus:ring-2 focus:ring-indigo-500/50" />
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold uppercase tracking-wider text-muted mb-1">Scene Prompt / Caption</label>
+            <textarea id="vidPrompt" rows="3" placeholder="Describe the motion, vibe, or key takeaways..."
+              class="w-full px-3 py-2 text-sm rounded-xl border border-theme surface-sidebar focus:outline-none focus:ring-2 focus:ring-indigo-500/50">Material 3 Expressive motion with dynamic particles, smooth waves, and crisp title cards.</textarea>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2.5">
+            <div>
+              <label class="block text-xs font-semibold uppercase tracking-wider text-muted mb-1">Visual Style</label>
+              <select id="vidStyle" class="w-full px-2.5 py-2 text-xs rounded-xl border border-theme surface-sidebar">
+                <option value="aurora">Aurora Waves</option>
+                <option value="particles">Constellation Grid</option>
+                <option value="neon">Synth & Neon Rings</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold uppercase tracking-wider text-muted mb-1">Aspect Ratio</label>
+              <select id="vidAspect" onchange="resizeVideoPreview()" class="w-full px-2.5 py-2 text-xs rounded-xl border border-theme surface-sidebar">
+                <option value="16:9">16:9 Landscape</option>
+                <option value="9:16">9:16 Portrait (Reels)</option>
+                <option value="1:1">1:1 Square</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2.5">
+            <div>
+              <label class="block text-xs font-semibold uppercase tracking-wider text-muted mb-1">Primary Color</label>
+              <input id="vidColor1" type="color" value="#6366f1" class="w-full h-9 rounded-xl cursor-pointer border border-theme surface-sidebar p-1" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold uppercase tracking-wider text-muted mb-1">Duration (sec)</label>
+              <select id="vidDuration" class="w-full px-2.5 py-2 text-xs rounded-xl border border-theme surface-sidebar">
+                <option value="4">4 seconds</option>
+                <option value="6" selected>6 seconds</option>
+                <option value="10">10 seconds</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="pt-1 flex flex-col gap-2">
+            <button id="renderVideoBtn" class="w-full py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold flex items-center justify-center gap-2 shadow-sm transition">
+              <i data-lucide="play" class="w-4 h-4"></i>
+              <span id="renderBtnText">Generate & Record Video</span>
+            </button>
+            <div class="grid grid-cols-2 gap-2">
+              <button id="downloadVideoBtn" disabled class="py-2 rounded-xl border border-theme surface-sidebar disabled:opacity-40 text-xs font-semibold flex items-center justify-center gap-1.5 hover:border-indigo-500/50 transition">
+                <i data-lucide="download" class="w-3.5 h-3.5"></i> Download Video
+              </button>
+              <button id="insertVideoBtn" disabled class="py-2 rounded-xl border border-theme surface-sidebar disabled:opacity-40 text-xs font-semibold flex items-center justify-center gap-1.5 text-indigo-400 hover:border-indigo-500/50 transition">
+                <i data-lucide="file-plus-2" class="w-3.5 h-3.5"></i> Add to Note
+              </button>
+            </div>
+          </div>
+          <p id="vidStatus" class="text-[11px] text-muted text-center">Ready to render animated video.</p>
+        </div>
+
+        <!-- Live Canvas & Playback Stage -->
+        <div class="lg:col-span-7 p-4 flex flex-col items-center justify-center bg-black/30 min-h-[320px] gap-3">
+          <canvas id="videoCanvas" width="800" height="450" class="max-w-full max-h-[340px] rounded-xl border border-theme shadow-lg bg-slate-950"></canvas>
+          <video id="recordedVideoPlayer" controls class="hidden max-w-full max-h-[340px] rounded-xl border border-theme shadow-lg"></video>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Samsung Notes-Style Sketch Modal -->
+  <div id="sketchModal" class="fixed inset-0 bg-black/75 backdrop-blur-sm z-50 hidden flex items-center justify-center p-3">
+    <div class="surface-card border border-theme rounded-2xl w-full max-w-2xl overflow-hidden shadow-2xl flex flex-col">
+      <div class="px-4 py-3 border-b border-theme flex items-center justify-between">
+        <div class="flex items-center gap-2">
+          <i data-lucide="pen-tool" class="w-4 h-4 text-indigo-400"></i>
+          <span class="font-semibold text-sm">Handwriting & Sketch Canvas</span>
+        </div>
+        <div class="flex items-center gap-2">
+          <input id="penColor" type="color" value="#6366f1" class="w-7 h-7 rounded cursor-pointer bg-transparent" title="Pen Color" />
+          <select id="penSize" class="text-xs rounded-lg border border-theme surface-sidebar px-2 py-1">
+            <option value="2">Fine (2px)</option>
+            <option value="4" selected>Medium (4px)</option>
+            <option value="8">Marker (8px)</option>
+            <option value="18">Highlighter (18px)</option>
+          </select>
+          <button id="clearCanvasBtn" class="px-2.5 py-1 rounded-lg text-xs border border-theme hover:bg-rose-500/15 text-rose-400">Clear</button>
+        </div>
+      </div>
+      <div class="bg-white relative touch-none">
+        <canvas id="sketchCanvas" width="700" height="380" class="w-full h-72 sm:h-80 block cursor-crosshair"></canvas>
+      </div>
+      <div class="px-4 py-3 border-t border-theme flex justify-end gap-2">
+        <button id="closeSketchBtn" class="px-4 py-1.5 rounded-xl border border-theme text-xs font-medium">Cancel</button>
+        <button id="insertSketchBtn" class="px-4 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold">Insert into Note</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // --- State & Persistence ---
+    const STORAGE_KEY = 'noteora_studio_v1';
+    const THEMES = ['dark', 'amoled', 'light'];
+    let currentThemeIdx = 0;
+
+    let state = JSON.parse(localStorage.getItem(STORAGE_KEY)) || {
+      notebooks: ['Personal', 'Video & Media', 'Projects'],
+      activeNotebook: 'Personal',
+      activeNoteId: 'welcome-studio',
+      notes: [
+        {
+          id: 'welcome-studio',
+          notebook: 'Personal',
+          title: 'Noteora Studio — Notes & Video Generator',
+          tags: 'noteora, video, github',
+          pinned: true,
+          updatedAt: new Date().toLocaleString([], { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' }),
+          content: `
+            <p>Welcome to <strong>Noteora Studio</strong>. Combine structured notebooks, rich formatting, sketches, and an in-browser <strong>Video Generator</strong> in one standalone GitHub-ready file.</p>
+            <h2>Quick Workflow</h2>
+            <ul>
+              <li>Click <strong>Video Generator</strong> in the top bar to animate a scene, record it via <code>MediaRecorder</code>, download the video file, or embed it directly here.</li>
+              <li>Cycle themes between <strong>Dark</strong>, <strong>AMOLED</strong>, and <strong>Light</strong> modes anytime.</li>
+            </ul>
+            <div class="checklist-item"><input type="checkbox" onchange="toggleCheck(this)"><span class="check-text">Generate a 16:9 or 9:16 motion clip</span></div>
+          `
+        }
+      ]
+    };
+
+    const saveState = () => {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      document.getElementById('saveStatus').textContent = 'Saved just now';
+    };
+
+    const sidebar = document.getElementById('sidebar');
+    const sidebarBackdrop = document.getElementById('sidebarBackdrop');
+    const notebookList = document.getElementById('notebookList');
+    const notesList = document.getElementById('notesList');
+    const currentNotebookTitle = document.getElementById('currentNotebookTitle');
+    const noteTitleInput = document.getElementById('noteTitleInput');
+    const noteTagsInput = document.getElementById('noteTagsInput');
+    const noteMetaDate = document.getElementById('noteMetaDate');
+    const editor = document.getElementById('editor');
+    const searchInput = document.getElementById('searchInput');
+
+    function toggleSidebar(forceClose = false) {
+      const isOpen = !sidebar.classList.contains('-translate-x-full');
+      if (forceClose || isOpen) {
+        sidebar.classList.add('-translate-x-full');
+        sidebarBackdrop.classList.add('hidden');
+      } else {
+        sidebar.classList.remove('-translate-x-full');
+        sidebarBackdrop.classList.remove('hidden');
+      }
+    }
+    document.getElementById('toggleSidebarBtn').onclick = () => toggleSidebar();
+    sidebarBackdrop.onclick = () => toggleSidebar(true);
+
+    document.getElementById('themeCycleBtn').onclick = () => {
+      currentThemeIdx = (currentThemeIdx + 1) % THEMES.length;
+      const mode = THEMES[currentThemeIdx];
+      document.documentElement.classList.remove('dark', 'amoled');
+      if (mode === 'dark') document.documentElement.classList.add('dark');
+      if (mode === 'amoled') document.documentElement.classList.add('dark', 'amoled');
+
+      const labelMap = { dark: 'Dark', amoled: 'AMOLED', light: 'Light' };
+      const iconMap = { dark: 'moon', amoled: 'sparkles', light: 'sun' };
+      document.getElementById('themeLabel').textContent = labelMap[mode];
+      document.getElementById('themeIcon').setAttribute('data-lucide', iconMap[mode]);
+      lucide.createIcons();
+    };
+
+    function renderNotebooks() {
+      notebookList.innerHTML = '';
+      state.notebooks.forEach(nb => {
+        const active = nb === state.activeNotebook;
+        const btn = document.createElement('button');
+        btn.className = `px-2.5 py-1 rounded-lg text-xs font-medium transition ${
+          active ? 'bg-indigo-600 text-white shadow-sm' : 'surface-card border border-theme hover:border-indigo-500/40'
+        }`;
+        btn.textContent = nb;
+        btn.onclick = () => {
+          state.activeNotebook = nb;
+          const first = state.notes.find(n => n.notebook === nb);
+          if (first) state.activeNoteId = first.id;
+          saveState();
+          renderAll();
+        };
+        notebookList.appendChild(btn);
+      });
+      currentNotebookTitle.textContent = state.activeNotebook;
+    }
+
+    function renderNotesList() {
+      const query = searchInput.value.toLowerCase().trim();
+      notesList.innerHTML = '';
+      let filtered = state.notes.filter(n => {
+        if (query) {
+          return n.title.toLowerCase().includes(query) || n.tags.toLowerCase().includes(query) || n.content.toLowerCase().includes(query);
+        }
+        return n.notebook === state.activeNotebook;
+      });
+      filtered.sort((a, b) => (b.pinned ? 1 : 0) - (a.pinned ? 1 : 0));
+
+      if (!filtered.length) {
+        notesList.innerHTML = `<p class="text-xs text-muted text-center py-8">No pages here yet.</p>`;
+        return;
+      }
+
+      filtered.forEach(note => {
+        const isActive = note.id === state.activeNoteId;
+        const card = document.createElement('div');
+        card.className = `p-3 rounded-xl border cursor-pointer transition ${
+          isActive ? 'border-indigo-500 bg-indigo-500/10' : 'border-theme surface-card hover:border-indigo-500/40'
+        }`;
+        const plainPreview = note.content.replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 65);
+        card.innerHTML = `
+          <div class="flex items-center justify-between gap-1">
+            <h3 class="font-semibold text-sm truncate">${note.title || 'Untitled Page'}</h3>
+            ${note.pinned ? '<i data-lucide="pin" class="w-3.5 h-3.5 text-indigo-400 shrink-0"></i>' : ''}
+          </div>
+          <p class="text-xs text-muted truncate mt-1">${plainPreview || 'Empty page...'}</p>
+          <span class="text-[10px] text-muted block mt-1.5">${note.updatedAt}</span>
+        `;
+        card.onclick = () => {
+          state.activeNoteId = note.id;
+          saveState();
+          renderAll();
+          if (window.innerWidth < 768) toggleSidebar(true);
+        };
+        notesList.appendChild(card);
+      });
+      lucide.createIcons();
+    }
+
+    function loadActiveNote() {
+      const note = state.notes.find(n => n.id === state.activeNoteId);
+      if (!note) return;
+      noteTitleInput.value = note.title;
+      noteTagsInput.value = note.tags || '';
+      noteMetaDate.textContent = `Updated ${note.updatedAt}`;
+      editor.innerHTML = note.content;
+      document.getElementById('pinNoteBtn').classList.toggle('text-indigo-400', !!note.pinned);
+    }
+
+    function renderAll() {
+      renderNotebooks();
+      renderNotesList();
+      loadActiveNote();
+    }
+
+    function updateActiveNote(mutator) {
+      const note = state.notes.find(n => n.id === state.activeNoteId);
+      if (!note) return;
+      mutator(note);
+      note.updatedAt = new Date().toLocaleString([], { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' });
+      noteMetaDate.textContent = `Updated ${note.updatedAt}`;
+      saveState();
+      renderNotesList();
+    }
+
+    noteTitleInput.oninput = () => updateActiveNote(n => { n.title = noteTitleInput.value; });
+    noteTagsInput.oninput = () => updateActiveNote(n => { n.tags = noteTagsInput.value; });
+    editor.oninput = () => updateActiveNote(n => { n.content = editor.innerHTML; });
+    searchInput.oninput = () => renderNotesList();
+
+    document.getElementById('addNotebookBtn').onclick = () => {
+      const name = prompt('New notebook name:');
+      if (!name || !name.trim()) return;
+      const clean = name.trim();
+      if (!state.notebooks.includes(clean)) state.notebooks.push(clean);
+      state.activeNotebook = clean;
+      saveState();
+      renderAll();
+    };
+
+    document.getElementById('newNoteBtn').onclick = () => {
+      const id = 'note-' + Date.now();
+      state.notes.unshift({
+        id,
+        notebook: state.activeNotebook,
+        title: '',
+        tags: '',
+        pinned: false,
+        updatedAt: new Date().toLocaleString([], { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' }),
+        content: ''
+      });
+      state.activeNoteId = id;
+      saveState();
+      renderAll();
+      noteTitleInput.focus();
+    };
+
+    document.getElementById('pinNoteBtn').onclick = () => {
+      updateActiveNote(n => { n.pinned = !n.pinned; });
+      loadActiveNote();
+    };
+
+    document.getElementById('deleteNoteBtn').onclick = () => {
+      if (state.notes.length <= 1) return alert('Keep at least one page.');
+      state.notes = state.notes.filter(n => n.id !== state.activeNoteId);
+      const fallback = state.notes.find(n => n.notebook === state.activeNotebook) || state.notes[0];
+      state.activeNotebook = fallback.notebook;
+      state.activeNoteId = fallback.id;
+      saveState();
+      renderAll();
+    };
+
+    function execCmd(command, value = null) {
+      editor.focus();
+      document.execCommand(command, false, value);
+      updateActiveNote(n => { n.content = editor.innerHTML; });
+    }
+
+    function highlightSelection() {
+      execCmd('hiliteColor', 'rgba(250, 204, 21, 0.35)');
+    }
+
+    function insertChecklist() {
+      editor.focus();
+      document.execCommand('insertHTML', false, `<div class="checklist-item"><input type="checkbox" onchange="toggleCheck(this)"><span class="check-text">Checklist item</span></div><p><br></p>`);
+      updateActiveNote(n => { n.content = editor.innerHTML; });
+    }
+
+    window.toggleCheck = function(checkbox) {
+      const wrapper = checkbox.closest('.checklist-item');
+      if (wrapper) {
+        wrapper.classList.toggle('checked', checkbox.checked);
+        if (checkbox.checked) checkbox.setAttribute('checked', 'checked');
+        else checkbox.removeAttribute('checked');
+        updateActiveNote(n => { n.content = editor.innerHTML; });
+      }
+    };
+
+    function insertTable() {
+      editor.focus();
+      document.execCommand('insertHTML', false, `
+        <table>
+          <thead><tr><th>Scene</th><th>Action</th><th>Notes</th></tr></thead>
+          <tbody><tr><td>Intro</td><td>Fade & Wave</td><td>0:00 - 0:02</td></tr></tbody>
+        </table><p><br></p>`);
+      updateActiveNote(n => { n.content = editor.innerHTML; });
+    }
+
+    document.getElementById('exportNoteBtn').onclick = () => {
+      const note = state.notes.find(n => n.id === state.activeNoteId);
+      if (!note) return;
+      const htmlDoc = `<!DOCTYPE html><html><head><meta charset="UTF-8"><title>${note.title || 'Noteora Export'}</title></head><body><h1>${note.title || 'Untitled Page'}</h1><hr>${note.content}</body></html>`;
+      const blob = new Blob([htmlDoc], { type: 'text/html' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `${(note.title || 'noteora-page').toLowerCase().replace(/[^a-z0-9]+/g, '-')}.html`;
+      a.click();
+    };
+
+    // --- Built-in HTML5 Canvas Video Generator ---
+    const videoModal = document.getElementById('videoModal');
+    const vidCanvas = document.getElementById('videoCanvas');
+    const vctx = vidCanvas.getContext('2d');
+    const recordedPlayer = document.getElementById('recordedVideoPlayer');
+    const downloadVideoBtn = document.getElementById('downloadVideoBtn');
+    const insertVideoBtn = document.getElementById('insertVideoBtn');
+    const vidStatus = document.getElementById('vidStatus');
+    let recordedBlob = null;
+    let recordedDataUrl = null;
+    let previewAnimId = null;
+
+    const particles = Array.from({ length: 36 }, (_, i) => ({
+      x: (i * 97) % 800,
+      y: (i * 53) % 450,
+      r: 2 + (i % 4),
+      vx: ((i % 5) - 2) * 0.6,
+      vy: (((i + 2) % 5) - 2) * 0.6
+    }));
+
+    function resizeVideoPreview() {
+      const aspect = document.getElementById('vidAspect').value;
+      if (aspect === '9:16') {
+        vidCanvas.width = 450;
+        vidCanvas.height = 800;
+      } else if (aspect === '1:1') {
+        vidCanvas.width = 600;
+        vidCanvas.height = 600;
+      } else {
+        vidCanvas.width = 800;
+        vidCanvas.height = 450;
+      }
+    }
+
+    function drawFrame(timeSec) {
+      const w = vidCanvas.width;
+      const h = vidCanvas.height;
+      const style = document.getElementById('vidStyle').value;
+      const color1 = document.getElementById('vidColor1').value;
+      const title = document.getElementById('vidTitle').value || 'Noteora Video';
+      const promptText = document.getElementById('vidPrompt').value || '';
+
+      // Dark base
+      vctx.fillStyle = '#070b14';
+      vctx.fillRect(0, 0, w, h);
+
+      // Ambient glow
+      const cx = w * 0.5 + Math.cos(timeSec * 0.8) * (w * 0.18);
+      const cy = h * 0.45 + Math.sin(timeSec * 1.1) * (h * 0.15);
+      const grad = vctx.createRadialGradient(cx, cy, 10, cx, cy, Math.max(w, h) * 0.55);
+      grad.addColorStop(0, color1 + '66');
+      grad.addColorStop(0.5, '#1e1b4b44');
+      grad.addColorStop(1, '#070b1400');
+      vctx.fillStyle = grad;
+      vctx.fillRect(0, 0, w, h);
+
+      if (style === 'aurora') {
+        for (let band = 0; band < 3; band++) {
+          vctx.beginPath();
+          for (let x = 0; x <= w; x += 16) {
+            const y = h * 0.55 + Math.sin(x * 0.01 + timeSec * (1.5 + band * 0.4) + band) * (28 + band * 10);
+            if (x === 0) vctx.moveTo(x, y);
+            else vctx.lineTo(x, y);
+          }
+          vctx.strokeStyle = band === 0 ? color1 : band === 1 ? '#38bdf8' : '#a855f7';
+          vctx.globalAlpha = 0.55;
+          vctx.lineWidth = 4;
+          vctx.stroke();
+        }
+        vctx.globalAlpha = 1;
+      } else if (style === 'particles') {
+        vctx.fillStyle = color1;
+        particles.forEach((p, idx) => {
+          const px = ((p.x + timeSec * p.vx * 35) % w + w) % w;
+          const py = ((p.y + timeSec * p.vy * 35) % h + h) % h;
+          vctx.beginPath();
+          vctx.arc(px, py, p.r, 0, Math.PI * 2);
+          vctx.fill();
+          if (idx % 3 === 0) {
+            vctx.strokeStyle = color1 + '33';
+            vctx.lineWidth = 1;
+            vctx.beginPath();
+            vctx.moveTo(px, py);
+            vctx.lineTo(w * 0.5, h * 0.5);
+            vctx.stroke();
+          }
+        });
+      } else {
+        // neon rings
+        for (let i = 1; i <= 4; i++) {
+          const radius = ((timeSec * 65 + i * 55) % (Math.min(w, h) * 0.48)) + 20;
+          vctx.strokeStyle = i % 2 === 0 ? color1 : '#22d3ee';
+          vctx.globalAlpha = 0.65;
+          vctx.lineWidth = 3;
+          vctx.beginPath();
+          vctx.arc(w * 0.5, h * 0.5, radius, 0, Math.PI * 2);
+          vctx.stroke();
+        }
+        vctx.globalAlpha = 1;
+      }
+
+      // Title & Prompt Overlay
+      const titleSize = Math.max(24, Math.round(w * 0.045));
+      vctx.fillStyle = '#ffffff';
+      vctx.font = `700 ${titleSize}px Inter, system-ui, sans-serif`;
+      vctx.textAlign = 'center';
+      vctx.fillText(title, w * 0.5, h * 0.42);
+
+      const subSize = Math.max(14, Math.round(w * 0.022));
+      vctx.fillStyle = '#cbd5e1';
+      vctx.font = `400 ${subSize}px Inter, system-ui, sans-serif`;
+      const words = promptText.split(' ');
+      let line = '';
+      let yOffset = h * 0.42 + titleSize * 1.4;
+      for (const word of words) {
+        const testLine = line + word + ' ';
+        if (vctx.measureText(testLine).width > w * 0.78 && line !== '') {
+          vctx.fillText(line.trim(), w * 0.5, yOffset);
+          line = word + ' ';
+          yOffset += subSize * 1.35;
+        } else {
+          line = testLine;
+        }
+      }
+      if (line.trim()) vctx.fillText(line.trim(), w * 0.5, yOffset);
+    }
+
+    function startIdlePreview() {
+      stopIdlePreview();
+      const start = performance.now();
+      function loop(now) {
+        drawFrame((now - start) / 1000);
+        previewAnimId = requestAnimationFrame(loop);
+      }
+      previewAnimId = requestAnimationFrame(loop);
+    }
+
+    function stopIdlePreview() {
+      if (previewAnimId) cancelAnimationFrame(previewAnimId);
+      previewAnimId = null;
+    }
+
+    document.getElementById('openVideoStudioBtn').onclick = () => {
+      videoModal.classList.remove('hidden');
+      recordedPlayer.classList.add('hidden');
+      vidCanvas.classList.remove('hidden');
+      resizeVideoPreview();
+      startIdlePreview();
+    };
+
+    document.getElementById('closeVideoModalBtn').onclick = () => {
+      stopIdlePreview();
+      videoModal.classList.add('hidden');
+    };
+
+    document.getElementById('renderVideoBtn').onclick = async () => {
+      if (!vidCanvas.captureStream || typeof MediaRecorder === 'undefined') {
+        vidStatus.textContent = 'Canvas captureStream / MediaRecorder is not supported in this browser.';
+        return;
+      }
+
+      stopIdlePreview();
+      recordedPlayer.classList.add('hidden');
+      vidCanvas.classList.remove('hidden');
+      resizeVideoPreview();
+
+      const durationSec = Number(document.getElementById('vidDuration').value);
+      const stream = vidCanvas.captureStream(30);
+      const mimeTypes = ['video/webm;codecs=vp9', 'video/webm;codecs=vp8', 'video/webm', 'video/mp4'];
+      const chosenMime = mimeTypes.find(t => MediaRecorder.isTypeSupported(t)) || '';
+      const recorder = new MediaRecorder(stream, chosenMime ? { mimeType: chosenMime } : undefined);
+      const chunks = [];
+
+      recorder.ondataavailable = e => {
+        if (e.data && e.data.size > 0) chunks.push(e.data);
+      };
+
+      recorder.onstop = () => {
+        recordedBlob = new Blob(chunks, { type: chosenMime || 'video/webm' });
+        recordedDataUrl = URL.createObjectURL(recordedBlob);
+        recordedPlayer.src = recordedDataUrl;
+        vidCanvas.classList.add('hidden');
+        recordedPlayer.classList.remove('hidden');
+        recordedPlayer.play();
+        downloadVideoBtn.disabled = false;
+        insertVideoBtn.disabled = false;
+        document.getElementById('renderBtnText').textContent = 'Generate & Record Video';
+        document.getElementById('renderVideoBtn').disabled = false;
+        vidStatus.textContent = `Rendered ${durationSec}s video (${(recordedBlob.size / 1024).toFixed(0)} KB).`;
+      };
+
+      recorder.start();
+      document.getElementById('renderVideoBtn').disabled = true;
+      document.getElementById('renderBtnText').textContent = 'Recording...';
+
+      const start = performance.now();
+      function recordLoop(now) {
+        const elapsedSec = (now - start) / 1000;
+        drawFrame(elapsedSec);
+        vidStatus.textContent = `Recording frame... ${Math.min(durationSec, elapsedSec).toFixed(1)}s / ${durationSec}s`;
+        if (elapsedSec < durationSec) {
+          requestAnimationFrame(recordLoop);
+        } else {
+          recorder.stop();
+        }
+      }
+      requestAnimationFrame(recordLoop);
+    };
+
+    downloadVideoBtn.onclick = () => {
+      if (!recordedBlob || !recordedDataUrl) return;
+      const ext = recordedBlob.type.includes('mp4') ? 'mp4' : 'webm';
+      const titleSlug = (document.getElementById('vidTitle').value || 'noteora-video').toLowerCase().replace(/[^a-z0-9]+/g, '-');
+      const a = document.createElement('a');
+      a.href = recordedDataUrl;
+      a.download = `${titleSlug}.${ext}`;
+      a.click();
+    };
+
+    insertVideoBtn.onclick = () => {
+      if (!recordedDataUrl) return;
+      videoModal.classList.add('hidden');
+      stopIdlePreview();
+      editor.focus();
+      document.execCommand('insertHTML', false, `<video src="${recordedDataUrl}" controls class="rounded-xl border border-theme my-3 max-w-full shadow-sm"></video><p><br></p>`);
+      updateActiveNote(n => { n.content = editor.innerHTML; });
+    };
+
+    // --- Sketch Pad Modal ---
+    const sketchModal = document.getElementById('sketchModal');
+    const sketchCanvas = document.getElementById('sketchCanvas');
+    const sctx = sketchCanvas.getContext('2d');
+    let drawing = false;
+
+    document.getElementById('openSketchBtn').onclick = () => {
+      sketchModal.classList.remove('hidden');
+      sctx.fillStyle = '#ffffff';
+      sctx.fillRect(0, 0, sketchCanvas.width, sketchCanvas.height);
+    };
+    document.getElementById('closeSketchBtn').onclick = () => sketchModal.classList.add('hidden');
+    document.getElementById('clearCanvasBtn').onclick = () => {
+      sctx.fillStyle = '#ffffff';
+      sctx.fillRect(0, 0, sketchCanvas.width, sketchCanvas.height);
+    };
+
+    function getSketchPos(e) {
+      const rect = sketchCanvas.getBoundingClientRect();
+      const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+      const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+      return {
+        x: (clientX - rect.left) * (sketchCanvas.width / rect.width),
+        y: (clientY - rect.top) * (sketchCanvas.height / rect.height)
+      };
+    }
+
+    sketchCanvas.addEventListener('mousedown', e => {
+      drawing = true;
+      const pos = getSketchPos(e);
+      sctx.beginPath();
+      sctx.moveTo(pos.x, pos.y);
+    });
+    sketchCanvas.addEventListener('mousemove', e => {
+      if (!drawing) return;
+      e.preventDefault();
+      const pos = getSketchPos(e);
+      const size = Number(document.getElementById('penSize').value);
+      sctx.strokeStyle = document.getElementById('penColor').value;
+      sctx.globalAlpha = size === 18 ? 0.35 : 1.0;
+      sctx.lineWidth = size;
+      sctx.lineCap = 'round';
+      sctx.lineJoin = 'round';
+      sctx.lineTo(pos.x, pos.y);
+      sctx.stroke();
+    });
+    window.addEventListener('mouseup', () => { drawing = false; });
+    sketchCanvas.addEventListener('touchstart', e => {
+      drawing = true;
+      const pos = getSketchPos(e);
+      sctx.beginPath();
+      sctx.moveTo(pos.x, pos.y);
+    }, { passive: false });
+    sketchCanvas.addEventListener('touchmove', e => {
+      if (!drawing) return;
+      e.preventDefault();
+      const pos = getSketchPos(e);
+      const size = Number(document.getElementById('penSize').value);
+      sctx.strokeStyle = document.getElementById('penColor').value;
+      sctx.globalAlpha = size === 18 ? 0.35 : 1.0;
+      sctx.lineWidth = size;
+      sctx.lineCap = 'round';
+      sctx.lineJoin = 'round';
+      sctx.lineTo(pos.x, pos.y);
+      sctx.stroke();
+    }, { passive: false });
+    sketchCanvas.addEventListener('touchend', () => { drawing = false; });
+
+    document.getElementById('insertSketchBtn').onclick = () => {
+      const dataUrl = sketchCanvas.toDataURL('image/png');
+      sketchModal.classList.add('hidden');
+      editor.focus();
+      document.execCommand('insertHTML', false, `<img src="${dataUrl}" alt="Sketch" class="rounded-xl border border-theme my-3 max-w-full shadow-sm" /><p><br></p>`);
+      updateActiveNote(n => { n.content = editor.innerHTML; });
+    };
+
+    renderAll();
+    lucide.createIcons();
+  </script>
+</body>
+</html>
