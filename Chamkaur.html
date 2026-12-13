@@ -1,0 +1,2334 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>CHAMKAUR 1704: THE GARHI OF FORTY SINGHS</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800;900&family=Noto+Sans+Gurmukhi:wght@500;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    * {
+      box-sizing: border-box;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-touch-callout: none;
+    }
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100dvh;
+      background: radial-gradient(circle at center, #131b2e 0%, #050811 100%);
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #f8fafc;
+    }
+    .epic-title {
+      font-family: 'Cinzel', serif;
+      letter-spacing: 0.6px;
+    }
+    .gurmukhi {
+      font-family: 'Noto Sans Gurmukhi', sans-serif;
+    }
+    .selectable-text {
+      user-select: text;
+      -webkit-user-select: text;
+    }
+
+    /* Main Responsive App Shell: Mobile Portrait or Centered Desktop Cabinet */
+    #app-shell {
+      position: relative;
+      width: 100%;
+      max-width: 520px;
+      height: 100dvh;
+      max-height: 940px;
+      display: flex;
+      flex-direction: column;
+      background: #0b1120;
+      box-shadow: 0 0 70px rgba(0, 0, 0, 0.96), 0 0 0 2px rgba(217, 119, 6, 0.35);
+      overflow: hidden;
+    }
+    @media (min-width: 560px) {
+      #app-shell {
+        height: 96dvh;
+        border-radius: 22px;
+      }
+    }
+
+    /* TOP 72%: Non-Blocking Historical Battlefield & Cutscene Viewport */
+    #viewport-section {
+      position: relative;
+      width: 100%;
+      height: 72%;
+      flex-shrink: 0;
+      background: #1e293b;
+      overflow: hidden;
+      touch-action: none;
+    }
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      touch-action: none;
+    }
+
+    /* BOTTOM 28%: Dedicated Non-Blocking Tactical Command Deck */
+    #control-deck {
+      position: relative;
+      width: 100%;
+      height: 28%;
+      flex-shrink: 0;
+      background:
+        radial-gradient(circle at 26% 50%, rgba(30, 58, 138, 0.28) 0%, rgba(15, 23, 42, 0.98) 72%),
+        linear-gradient(180deg, #0f172a 0%, #050811 100%);
+      border-top: 2px solid #d97706;
+      box-shadow: inset 0 8px 20px rgba(0, 0, 0, 0.85);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 8px 14px calc(8px + env(safe-area-inset-bottom, 0px)) 14px;
+      touch-action: none;
+      z-index: 15;
+    }
+
+    /* Khalsa Kesri & Royal Blue Top Trim */
+    #control-deck::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 3px;
+      background: linear-gradient(90deg, #1e3a8a, #f59e0b, #fbbf24, #1d4ed8, #f59e0b, #1e3a8a);
+    }
+
+    /* 360-Degree Circular Omni-Pad */
+    #omni-pad {
+      position: relative;
+      width: min(138px, 20vh);
+      height: min(138px, 20vh);
+      border-radius: 50%;
+      background: radial-gradient(circle at center, #070b14 0%, #172554 68%, #1e3a8a 100%);
+      border: 3px solid #f59e0b;
+      box-shadow:
+        0 6px 20px rgba(0, 0, 0, 0.85),
+        inset 0 0 22px rgba(245, 158, 11, 0.3),
+        0 0 0 4px rgba(10, 15, 28, 0.92);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      touch-action: none;
+      cursor: grab;
+      flex-shrink: 0;
+    }
+    #omni-pad.active {
+      border-color: #38bdf8;
+      box-shadow:
+        0 6px 22px rgba(0, 0, 0, 0.9),
+        inset 0 0 26px rgba(56, 189, 248, 0.45),
+        0 0 15px rgba(56, 189, 248, 0.4);
+    }
+    .omni-ring-inner {
+      position: absolute;
+      width: 68%;
+      height: 68%;
+      border-radius: 50%;
+      border: 1.5px dashed rgba(251, 191, 36, 0.38);
+      pointer-events: none;
+    }
+    .omni-deadzone {
+      position: absolute;
+      width: 22%;
+      height: 22%;
+      border-radius: 50%;
+      border: 1px solid rgba(56, 189, 248, 0.4);
+      pointer-events: none;
+    }
+    .omni-crosshair-h {
+      position: absolute;
+      width: 84%;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, rgba(251, 191, 36, 0.35), transparent);
+      pointer-events: none;
+    }
+    .omni-crosshair-v {
+      position: absolute;
+      height: 84%;
+      width: 1px;
+      background: linear-gradient(180deg, transparent, rgba(251, 191, 36, 0.35), transparent);
+      pointer-events: none;
+    }
+
+    /* Dynamic Thumb Puck */
+    #omni-puck {
+      position: absolute;
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 30%, #fef3c7 0%, #d97706 55%, #78350f 100%);
+      border: 2.5px solid #fde68a;
+      box-shadow: 0 5px 14px rgba(0, 0, 0, 0.85), inset 0 2px 4px rgba(255, 255, 255, 0.8);
+      pointer-events: none;
+      transform: translate3d(0px, 0px, 0px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    #omni-puck::after {
+      content: '☬';
+      font-size: 16px;
+      color: #0f172a;
+      font-weight: 900;
+    }
+
+    /* Tactile Command Buttons */
+    .cmd-btn-kesri {
+      background: linear-gradient(180deg, #f59e0b 0%, #b45309 100%);
+      border: 2px solid #fde68a;
+      box-shadow: 0 4px 0 #78350f, 0 8px 16px rgba(217, 119, 6, 0.35);
+      transition: transform 0.08s ease, box-shadow 0.08s ease, filter 0.15s ease;
+    }
+    .cmd-btn-kesri:active:not(:disabled) {
+      transform: translateY(3px);
+      box-shadow: 0 1px 0 #78350f;
+    }
+    .cmd-btn-kesri:disabled {
+      filter: grayscale(0.85) brightness(0.6);
+      cursor: not-allowed;
+    }
+
+    .cmd-btn-neela {
+      background: linear-gradient(180deg, #1d4ed8 0%, #1e3a8a 100%);
+      border: 2px solid #93c5fd;
+      box-shadow: 0 4px 0 #172554, 0 8px 16px rgba(29, 78, 216, 0.35);
+      transition: transform 0.08s ease, box-shadow 0.08s ease, filter 0.15s ease;
+    }
+    .cmd-btn-neela:active:not(:disabled) {
+      transform: translateY(3px);
+      box-shadow: 0 1px 0 #172554;
+    }
+    .cmd-btn-neela:disabled {
+      filter: grayscale(0.85) brightness(0.6);
+      cursor: not-allowed;
+    }
+
+    /* Evidence Classification Badges */
+    .ev-confirmed {
+      background: rgba(16, 185, 129, 0.18);
+      border: 1px solid rgba(52, 211, 153, 0.6);
+      color: #6ee7b7;
+    }
+    .ev-disputed {
+      background: rgba(245, 158, 11, 0.18);
+      border: 1px solid rgba(251, 191, 36, 0.6);
+      color: #fcd34d;
+    }
+    .ev-traditional {
+      background: rgba(59, 130, 246, 0.18);
+      border: 1px solid rgba(96, 165, 250, 0.6);
+      color: #93c5fd;
+    }
+
+    /* Custom Scrollbar for Codex */
+    .codex-scroll::-webkit-scrollbar {
+      width: 6px;
+    }
+    .codex-scroll::-webkit-scrollbar-track {
+      background: #090d16;
+    }
+    .codex-scroll::-webkit-scrollbar-thumb {
+      background: #b45309;
+      border-radius: 3px;
+    }
+  </style>
+</head>
+<body>
+
+<div id="app-shell">
+  <!-- TOP 72%: NON-BLOCKING BATTLEFIELD & CINEMATIC DOCUMENTARY VIEWPORT -->
+  <div id="viewport-section">
+    <canvas id="gameCanvas"></canvas>
+
+    <!-- Top Compact Tactical HUD (Visible in Gameplay) -->
+    <div id="top-hud" class="hidden absolute top-0 left-0 right-0 z-20 p-2 flex items-start justify-between pointer-events-none">
+      <!-- Top-Left: Chapter Badge, Garhi Gate Integrity & Arrows/Powder -->
+      <div class="flex flex-col space-y-1 pointer-events-auto">
+        <div class="flex items-center space-x-1.5">
+          <div class="bg-slate-950/90 border border-amber-400/80 rounded-lg px-2 py-0.5 shadow-md">
+            <span id="hud-chapter-tag" class="epic-title text-[10px] font-bold text-amber-300 tracking-wider">CH 3 • GARHI</span>
+          </div>
+
+          <div class="bg-slate-950/90 border border-slate-600/80 rounded-lg px-2 py-0.5 flex items-center space-x-1.5 shadow-md">
+            <span id="hud-integrity-label" class="text-[10px] font-extrabold text-amber-200 uppercase">GARHI</span>
+            <div class="w-16 h-2.5 bg-slate-900 rounded-xs overflow-hidden border border-slate-700">
+              <div id="hud-integrity-bar" class="h-full w-full bg-gradient-to-r from-red-500 via-amber-400 to-emerald-400 transition-all duration-150"></div>
+            </div>
+            <span id="hud-integrity-pct" class="text-[10px] font-extrabold text-white">100%</span>
+          </div>
+        </div>
+
+        <div class="flex items-center space-x-1.5">
+          <div class="bg-slate-950/88 border border-blue-400/60 rounded-full px-2.5 py-0.5 flex items-center space-x-1 shadow">
+            <span class="text-[10px] font-bold text-blue-300">🏹 ARROWS</span>
+            <span id="hud-arrows" class="text-xs font-extrabold text-white">120</span>
+          </div>
+          <div class="bg-slate-950/88 border border-amber-500/50 rounded-full px-2.5 py-0.5 flex items-center space-x-1 shadow">
+            <span class="text-[10px] font-bold text-amber-300">☬ SINGHS</span>
+            <span id="hud-defenders" class="text-xs font-extrabold text-white">40</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Top-Right: Wave Objective, Documentary Cutscene Replay, Audio & Pause -->
+      <div class="flex flex-col items-end space-y-1 pointer-events-auto">
+        <div class="flex items-center space-x-1">
+          <div class="bg-slate-950/90 border border-emerald-400/70 rounded-full px-2.5 py-0.5 flex items-center space-x-1 shadow-md">
+            <span id="hud-obj-label" class="text-[10px] font-extrabold text-emerald-300 uppercase">WAVE</span>
+            <span id="hud-obj-val" class="text-xs font-extrabold text-white">1/3</span>
+          </div>
+
+          <button id="btn-audio" title="Toggle Historical Audio" class="w-6 h-6 rounded-full bg-slate-950/90 border border-slate-600 flex items-center justify-center text-[11px] text-white shadow">
+            🔊
+          </button>
+
+          <button id="btn-pause" title="Pause Battle" class="w-7 h-7 rounded-lg bg-gradient-to-b from-amber-400 to-amber-600 border border-amber-200 flex items-center justify-center shadow-md active:scale-90 text-slate-950 font-black text-[11px]">
+            ❚❚
+          </button>
+        </div>
+
+        <button id="btn-open-codex-hud" class="bg-blue-950/95 hover:bg-blue-900 border border-amber-400/70 rounded-full px-2.5 py-0.5 text-[10px] font-extrabold text-amber-200 tracking-wider uppercase shadow">
+          📜 ARCHIVE (A–O)
+        </button>
+      </div>
+    </div>
+
+    <!-- Cinematic Cutscene Overlay Subtitle & Evidence Strip (Active during Cutscenes) -->
+    <div id="cutscene-hud" class="hidden absolute inset-0 z-20 flex flex-col justify-between p-3 pointer-events-none">
+      <div class="flex items-center justify-between pointer-events-auto">
+        <div class="flex items-center space-x-1.5 bg-slate-950/85 border border-amber-400/60 rounded-full px-3 py-1">
+          <span class="w-2 h-2 rounded-full bg-red-500 animate-pulse"></span>
+          <span id="cs-chapter-badge" class="epic-title text-[10px] font-bold text-amber-300 uppercase">DOCUMENTARY FILM • CH 1</span>
+        </div>
+        <div class="flex items-center space-x-1.5">
+          <span id="cs-evidence-badge" class="ev-confirmed px-2 py-0.5 rounded-full text-[9px] font-extrabold uppercase tracking-wider">
+            CONFIRMED / WELL ATTESTED
+          </span>
+          <button id="btn-skip-cutscene" class="px-3 py-1 rounded-full bg-amber-500 text-slate-950 font-extrabold text-[11px] shadow-md active:scale-95">
+            DEPLOY ▶
+          </button>
+        </div>
+      </div>
+
+      <!-- Bottom Cinematic Narration Box -->
+      <div class="bg-slate-950/90 border border-amber-500/50 rounded-xl p-3 shadow-2xl backdrop-blur-xs">
+        <div class="flex items-center justify-between mb-1">
+          <span id="cs-title" class="epic-title text-xs sm:text-sm font-bold text-amber-300">Vaisakhi 1699 & The Khalsa</span>
+          <span id="cs-source-tag" class="text-[10px] font-bold text-slate-400">Source: Sri Gur Sobha / Zafarnama</span>
+        </div>
+        <p id="cs-gurmukhi" class="gurmukhi text-xs text-amber-200/95 mb-1">ਚਿਹਲ ਤਨ ਬ-ਰਾਹ-ਏ ਖ਼ੁਦਾ ਬੂਦੰਦ — Forty Singhs stood in the path of righteousness.</p>
+        <p id="cs-narration" class="text-xs text-slate-100 leading-relaxed font-medium">
+          In December 1704 (Poh Samvat 1761), after months of siege at Anandpur Sahib and broken imperial assurances, Guru Gobind Singh Ji and roughly forty surviving Sikhs fortified Chaudhry Budhi Chand's mud-brick garhi at Chamkaur.
+        </p>
+        <div class="mt-2 h-1 w-full bg-slate-800 rounded-full overflow-hidden">
+          <div id="cs-progress-bar" class="h-full bg-amber-400 transition-all duration-100" style="width: 0%;"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Battle Toast Banner -->
+    <div id="toast-banner" class="pointer-events-none absolute top-20 left-1/2 -translate-x-1/2 z-20 opacity-0 transition-opacity duration-200">
+      <div id="toast-text" class="epic-title text-amber-200 text-xs px-3.5 py-1 rounded-full bg-slate-950/92 border border-amber-400/75 shadow-lg whitespace-nowrap">
+        HOLD THE PARAPETS!
+      </div>
+    </div>
+  </div>
+
+  <!-- BOTTOM 28%: DEDICATED NON-BLOCKING TACTICAL COMMAND DECK -->
+  <div id="control-deck">
+    <!-- Left: 360-Degree Circular Omni-Pad (Aim Volley / Move Jatha) -->
+    <div class="flex items-center space-x-2.5">
+      <div id="omni-pad" aria-label="360-Degree Tactical Aim & Jatha Control Pad">
+        <div class="omni-ring-inner"></div>
+        <div class="omni-deadzone"></div>
+        <div class="omni-crosshair-h"></div>
+        <div class="omni-crosshair-v"></div>
+        <span class="absolute top-1.5 text-[9px] font-bold text-amber-400/80 pointer-events-none">N</span>
+        <span class="absolute bottom-1.5 text-[9px] font-bold text-amber-400/80 pointer-events-none">S</span>
+        <span class="absolute left-2 text-[9px] font-bold text-amber-400/80 pointer-events-none">W</span>
+        <span class="absolute right-2 text-[9px] font-bold text-amber-400/80 pointer-events-none">E</span>
+        <div id="omni-puck"></div>
+      </div>
+
+      <div class="hidden xs:flex flex-col text-[10px] font-bold tracking-wider uppercase space-y-1">
+        <span class="text-amber-400">GARHI DECK</span>
+        <span id="telemetry-mode" class="text-sky-300">MODE: PARAPET</span>
+        <span id="telemetry-date" class="text-slate-300">DEC 1704 CE</span>
+      </div>
+    </div>
+
+    <!-- Right: Tactile Historical Command Triggers -->
+    <div class="flex items-center space-x-2">
+      <!-- Volley Fire / Arrow Salvo -->
+      <button id="btn-volley" title="Fire Arrow & Matchlock Salvo (Space)" class="cmd-btn-kesri relative w-16 h-16 sm:w-[68px] sm:h-[68px] rounded-2xl flex flex-col items-center justify-center overflow-hidden">
+        <div id="volley-cd-bar" class="absolute bottom-0 left-0 right-0 bg-slate-950/75 pointer-events-none" style="height: 0%;"></div>
+        <span class="relative z-10 text-base leading-none">🏹</span>
+        <span class="relative z-10 epic-title text-[9px] text-slate-950 font-black mt-0.5">VOLLEY</span>
+        <span id="volley-status" class="relative z-10 text-[9px] font-extrabold text-white leading-none">SALVO</span>
+      </button>
+
+      <!-- 5-Singh Jatha Sortie / Gate Counter-Charge -->
+      <button id="btn-sortie" title="Dispatch 5-Singh Jatha Sortie (Shift)" class="cmd-btn-neela relative w-16 h-16 sm:w-[68px] sm:h-[68px] rounded-2xl flex flex-col items-center justify-center overflow-hidden">
+        <div id="sortie-cd-bar" class="absolute bottom-0 left-0 right-0 bg-slate-950/75 pointer-events-none" style="height: 0%;"></div>
+        <span class="relative z-10 text-base leading-none">⚔️</span>
+        <span class="relative z-10 epic-title text-[9px] text-white font-black mt-0.5">JATHA</span>
+        <span id="sortie-status" class="relative z-10 text-[9px] font-extrabold text-blue-200 leading-none">5 SINGHS</span>
+      </button>
+
+      <!-- Jaikara Rally / Historical Codex -->
+      <div class="flex flex-col space-y-1.5">
+        <button id="btn-rally" title="Bole So Nihal Morale & Arrow Craft (R)" class="px-2.5 py-1.5 rounded-xl bg-slate-900 border border-amber-400/80 text-amber-300 font-extrabold text-[9px] tracking-wider uppercase shadow active:scale-95">
+          ☬ JAIKARA
+        </button>
+        <button id="btn-codex-deck" title="Open Full Historical Archive A–O" class="px-2.5 py-1.5 rounded-xl bg-blue-950 border border-blue-400/80 text-blue-200 font-extrabold text-[9px] tracking-wider uppercase shadow active:scale-95">
+          📜 CODEX
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MAIN TITLE / CAMPAIGN & DOCUMENTARY HUB OVERLAY -->
+  <div id="menu-overlay" class="absolute inset-0 z-30 bg-slate-950/88 backdrop-blur-xs flex flex-col items-center justify-between p-4 sm:p-5 text-center overflow-y-auto">
+    <div class="mt-1">
+      <div class="inline-block px-3 py-0.5 rounded-full bg-amber-500/20 border border-amber-400/60 text-amber-300 text-[10px] font-bold tracking-widest uppercase mb-1">
+        Poh Samvat 1761 / December 1704 CE • Historical Reconstruction
+      </div>
+      <h1 class="epic-title text-2xl sm:text-3xl text-transparent bg-clip-text bg-gradient-to-b from-amber-100 via-amber-300 to-amber-600 drop-shadow-[0_3px_6px_rgba(0,0,0,0.9)]">
+        CHAMKAUR 1704
+      </h1>
+      <p class="epic-title text-xs sm:text-sm text-blue-300 tracking-widest mt-0.5">
+        THE GARHI OF FORTY SINGHS
+      </p>
+      <p class="gurmukhi text-xs text-amber-200/90 mt-1">
+        ਚਮਕੌਰ ਦੀ ਗੜ੍ਹੀ — ਸ੍ਰੀ ਗੁਰੂ ਗੋਬਿੰਦ ਸਿੰਘ ਜੀ ਅਤੇ ਚਾਲੀ ਸਿੰਘ
+      </p>
+    </div>
+
+    <!-- Chapter Selector (7 Historical Chapters with Documentary Cutscene + Playable Defense) -->
+    <div class="w-full max-w-md bg-slate-900/95 border border-amber-500/40 rounded-2xl p-3 shadow-2xl my-2 text-left">
+      <div class="flex items-center justify-between mb-2">
+        <span class="text-xs font-extrabold uppercase tracking-wider text-amber-300">Select Historical Chapter</span>
+        <span class="ev-confirmed px-2 py-0.5 rounded text-[9px] font-bold">PRIMARY-SOURCE GROUNDED</span>
+      </div>
+
+      <div id="chapter-list" class="space-y-1.5 max-h-56 overflow-y-auto codex-scroll pr-1">
+        <!-- Populated dynamically by JS -->
+      </div>
+    </div>
+
+    <div class="w-full max-w-md space-y-2 mb-1">
+      <div class="grid grid-cols-2 gap-2">
+        <button id="btn-launch-chapter" class="cmd-btn-kesri py-3 rounded-xl epic-title text-sm sm:text-base text-slate-950 font-black tracking-wider cursor-pointer">
+          PLAY CHAPTER
+        </button>
+        <button id="btn-watch-doc" class="cmd-btn-neela py-3 rounded-xl epic-title text-sm sm:text-base text-white font-bold tracking-wider cursor-pointer">
+          FILM CUTSCENE
+        </button>
+      </div>
+
+      <button id="btn-open-codex-main" class="w-full py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 border border-amber-400/60 text-amber-200 font-extrabold text-xs tracking-wider uppercase transition">
+        📖 OPEN COMPLETE HISTORICAL ARCHIVE & SCREENPLAY (SECTIONS A – O)
+      </button>
+    </div>
+  </div>
+
+  <!-- PAUSE OVERLAY -->
+  <div id="pause-overlay" class="hidden absolute inset-0 z-30 bg-slate-950/88 backdrop-blur-xs flex flex-col items-center justify-center p-6 text-center">
+    <div class="w-full max-w-xs bg-slate-900 border-2 border-amber-400/80 rounded-2xl p-6 shadow-2xl">
+      <h2 class="epic-title text-2xl text-amber-300 mb-1">GARHI PAUSED</h2>
+      <p class="text-slate-300 text-xs mb-5">Defenders holding positions inside Chaudhry Budhi Chand's haveli.</p>
+      <div class="space-y-2.5">
+        <button id="btn-resume" class="cmd-btn-kesri w-full py-3 rounded-xl epic-title text-sm text-slate-950 font-black">
+          RESUME DEFENSE
+        </button>
+        <button id="btn-codex-pause" class="cmd-btn-neela w-full py-2.5 rounded-xl epic-title text-xs text-white">
+          READ ARCHIVE (A–O)
+        </button>
+        <button id="btn-restart-chapter" class="w-full py-2.5 rounded-xl bg-slate-800 border border-slate-600 text-slate-200 font-extrabold text-xs">
+          RESTART CHAPTER
+        </button>
+        <button id="btn-main-menu" class="w-full py-2 rounded-xl bg-slate-950 border border-slate-700 text-slate-400 font-bold text-xs">
+          CHAPTER SELECT MENU
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- CHAPTER COMPLETE / OUTCOME OVERLAY -->
+  <div id="end-overlay" class="hidden absolute inset-0 z-30 bg-slate-950/90 backdrop-blur-sm flex flex-col items-center justify-center p-5 text-center">
+    <div class="w-full max-w-sm bg-slate-900 border-2 border-amber-400 rounded-2xl p-5 shadow-2xl">
+      <div id="end-ev-badge" class="ev-confirmed inline-block px-3 py-0.5 rounded-full text-[10px] font-extrabold uppercase tracking-wider mb-2">
+        CONFIRMED / WELL ATTESTED
+      </div>
+      <h2 id="end-title" class="epic-title text-xl sm:text-2xl text-amber-300 mb-1">CHAPTER COMPLETE</h2>
+      <p id="end-summary" class="text-slate-200 text-xs leading-relaxed mb-4">
+        Historical objective fulfilled.
+      </p>
+
+      <div class="bg-slate-950/90 rounded-xl p-3 border border-slate-800 space-y-2 mb-4 text-xs text-left">
+        <div class="flex justify-between">
+          <span class="text-slate-400 font-semibold">Historical Chapter:</span>
+          <span id="stat-chapter" class="text-amber-300 font-extrabold">Ch 3: The Kachi Garhi</span>
+        </div>
+        <div class="flex justify-between">
+          <span class="text-slate-400 font-semibold">Arrows Remaining:</span>
+          <span id="stat-arrows" class="text-blue-300 font-extrabold">64</span>
+        </div>
+        <div class="flex justify-between">
+          <span class="text-slate-400 font-semibold">Historical Note:</span>
+          <span class="text-emerald-300 font-bold">No fabricated casualty counts</span>
+        </div>
+      </div>
+
+      <div class="space-y-2">
+        <button id="btn-next-chapter" class="cmd-btn-kesri w-full py-3 rounded-xl epic-title text-sm text-slate-950 font-black">
+          NEXT HISTORICAL CHAPTER ▶
+        </button>
+        <button id="btn-end-codex" class="cmd-btn-neela w-full py-2.5 rounded-xl epic-title text-xs text-white">
+          EXPLORE PRIMARY SOURCES (A–O)
+        </button>
+        <button id="btn-end-menu" class="w-full py-2 rounded-xl bg-slate-800 border border-slate-700 text-slate-300 font-bold text-xs">
+          CHAPTER MENU
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- FULL 15-SECTION (A–O) HISTORICAL ARCHIVE & DOCUMENTARY CODEX MODAL -->
+  <div id="codex-modal" class="hidden absolute inset-0 z-40 bg-slate-950 flex flex-col">
+    <!-- Codex Header -->
+    <div class="p-3 bg-slate-900 border-b border-amber-500/50 flex items-center justify-between shrink-0">
+      <div>
+        <div class="epic-title text-sm sm:text-base font-bold text-amber-300">CHAMKAUR HISTORICAL CODEX (A–O)</div>
+        <div class="text-[10px] text-slate-400 font-semibold">Archival Reconstruction • Primary Sources • Screenplay • 1704/1705 Debate</div>
+      </div>
+      <button id="btn-close-codex" class="px-3 py-1.5 rounded-lg bg-amber-500 text-slate-950 font-black text-xs shadow active:scale-95">
+        ✕ RETURN
+      </button>
+    </div>
+
+    <!-- Section Selector Pills (A through O) -->
+    <div id="codex-tabs" class="flex overflow-x-auto space-x-1.5 p-2 bg-slate-950 border-b border-slate-800 shrink-0 codex-scroll">
+      <!-- Populated dynamically -->
+    </div>
+
+    <!-- Scrollable Scholarly Content Body -->
+    <div id="codex-body" class="flex-1 overflow-y-auto p-4 space-y-4 text-xs sm:text-sm text-slate-200 leading-relaxed codex-scroll selectable-text">
+      <!-- Populated dynamically -->
+    </div>
+  </div>
+</div>
+
+<script>
+/**
+ * ============================================================================
+ * CHAMKAUR 1704: THE GARHI OF FORTY SINGHS
+ * Historical Strategy-Action Game, Animated Documentary & 15-Section Archive
+ * ============================================================================
+ */
+
+// --- 1. HISTORICAL CHAPTERS & DOCUMENTARY CUTSCENE DATA ---
+const CHAPTERS = [
+  {
+    id: 1,
+    code: 'CH 1',
+    title: 'Anandpur Siege & Broken Oaths',
+    dateLabel: 'May – Dec 1704 CE (Samvat 1761)',
+    evidenceClass: 'CONFIRMED',
+    evidenceText: 'CONFIRMED / WELL ATTESTED',
+    sourceTag: 'Primary Sources: Zafarnama, Sri Gur Sobha (Sainapati)',
+    gurmukhi: 'ਚਿ ਕਾਰਦ ਕਿਹ ਚਿਹਲ ਨਰ ਆਯਦ ਬਰੂੰ — When all other means have failed, it is righteous to draw the sword.',
+    narration: 'For months in 1704, Mughal imperial forces and allied Shivalik hill chiefs besieged Anandpur Sahib. Severe famine gripped the garrison. Following solemn written assurances on the Quran and sacred cow oaths promising safe passage, Guru Gobind Singh Ji evacuated Anandpur on a cold December night.',
+    modeType: 'PERIMETER',
+    objectiveLabel: 'HOLD',
+    targetWaves: 2,
+    summary: 'You held the outer evacuation perimeter of Anandpur Sahib through severe winter rations so the Khalsa column could march toward Kiratpur.'
+  },
+  {
+    id: 2,
+    code: 'CH 2',
+    title: 'The Night Crossing of the Sarsa River',
+    dateLabel: 'December 1704 CE (Poh Samvat 1761)',
+    evidenceClass: 'CONFIRMED',
+    evidenceText: 'CONFIRMED / WELL ATTESTED',
+    sourceTag: 'Sources: Sri Gur Sobha, Bhatt Vahis, Guru Kian Sakhian',
+    gurmukhi: 'ਸਰਸਾ ਨਦੀ ਤੇ ਵਿਛੋੜਾ — Separation at the swollen winter waters of the Sarsa.',
+    narration: 'In breach of their sworn assurances, pursuing forces attacked the Sikh column near the flooded, icy Sarsa River. Amid darkness and torrential current, the Guru’s family was separated: Mata Gujri Ji and the two younger Sahibzade (Zorawar Singh Ji & Fateh Singh Ji) were separated toward Sirhind, while Guru Gobind Singh Ji crossed with a small band of Sikhs.',
+    modeType: 'SARSA',
+    objectiveLabel: 'FORD',
+    targetWaves: 2,
+    summary: 'You shielded the crossing across the flooded Sarsa River. In history, this night separated Mata Gujri Ji and the younger Sahibzade (later martyred at Sirhind) from the Guru’s detachment.'
+  },
+  {
+    id: 3,
+    code: 'CH 3',
+    title: 'Fortifying the Kachi Garhi at Chamkaur',
+    dateLabel: 'Poh 1761 / Dec 1704 (or Dec 1705)',
+    evidenceClass: 'CONFIRMED',
+    evidenceText: 'CONFIRMED / WELL ATTESTED',
+    sourceTag: 'Primary Source: Zafarnama ("chihal tan" — forty men)',
+    gurmukhi: 'ਗੁਰਸਿਖਨ ਮਿਲਿ ਗੜ੍ਹੀ ਸੰਭਾਰੀ — The Singhs secured the elevated mud-brick residence.',
+    narration: 'Reaching Chamkaur (modern Rupnagar district, Punjab), Guru Gobind Singh Ji and roughly forty exhausted Sikhs occupied the elevated mud-brick haveli (kachi garhi) of Chaudhry Budhi Chand. Surrounded by a massive imperial and hill-chief force under Wazir Khan of Sirhind and Zabardast Khan of Lahore, the defenders positioned archers on the upper terrace and gate.',
+    modeType: 'GARHI',
+    objectiveLabel: 'WAVE',
+    targetWaves: 3,
+    summary: 'With limited arrows and matchlock powder, the forty defenders used the elevated mud-brick parapets to halt the initial imperial encirclement.'
+  },
+  {
+    id: 4,
+    code: 'CH 4',
+    title: 'Repelling the Gate Assault & Nahar Khan',
+    dateLabel: 'Day 1 of Chamkaur • Upper Parapet Defense',
+    evidenceClass: 'CONFIRMED',
+    evidenceText: 'CONFIRMED / WELL ATTESTED',
+    sourceTag: 'Sources: Zafarnama (vv. 29–35), Sri Gur Sobha',
+    gurmukhi: 'ਚੁ ਨਾਰ ਖਾਂ ਬ-ਮੈਦਾਂ ਦਰ ਆਮਦ ਦਲੇਰ — When Nahar Khan stepped boldly forward, an arrow struck him down.',
+    narration: 'Imperial commanders attempted to rush the wooden gate and scale the mud walls of the Garhi. As recorded in Guru Gobind Singh Ji’s Zafarnama, Mughal officer Nahar Khan advanced toward the wall and was felled by a well-aimed arrow, while Khwaja Muhammad (or Ghairat Khan in variant accounts) retreated behind a wall.',
+    modeType: 'GARHI',
+    objectiveLabel: 'ASSAULT',
+    targetWaves: 3,
+    summary: 'The timber gate held firm against scaling ladders and battering rams as disciplined arrow volleys forced the attackers back from the walls.'
+  },
+  {
+    id: 5,
+    code: 'CH 5',
+    title: 'Sortie of Sahibzada Ajit Singh Ji (Age 18)',
+    dateLabel: 'Battle of Chamkaur • First Five-Singh Jatha',
+    evidenceClass: 'CONFIRMED',
+    evidenceText: 'CONFIRMED / WELL ATTESTED',
+    sourceTag: 'Sources: Sri Gur Sobha, Encyclopaedia of Sikhism',
+    gurmukhi: 'ਸਾਹਿਬਜ਼ਾਦਾ ਅਜੀਤ ਸਿੰਘ ਜੀ — Firstborn of the Khalsa leading a five-Singh sortie.',
+    narration: 'With arrows and gunpowder nearly exhausted, the defenders adopted five-Singh sorties (jathas) emerging from the Garhi gate to engage in close combat. Sahibzada Ajit Singh Ji (born 1687, age 18) requested permission to lead a jatha. Fighting with spear and sword until his weapons broke, he attained martyrdom in full view of the Garhi.',
+    modeType: 'SORTIE',
+    objectiveLabel: 'JATHA',
+    targetWaves: 2,
+    summary: 'Sahibzada Ajit Singh Ji led his five-Singh jatha into the heart of the besieging host, exemplifying fearless Khalsa leadership before attaining Shaheedi at Chamkaur.'
+  },
+  {
+    id: 6,
+    code: 'CH 6',
+    title: 'Sortie of Sahibzada Jujhar Singh Ji & Panj Pyare',
+    dateLabel: 'Battle of Chamkaur • Second Five-Singh Jatha',
+    evidenceClass: 'CONFIRMED',
+    evidenceText: 'CONFIRMED / WELL ATTESTED',
+    sourceTag: 'Sources: Sri Gur Sobha, Sikh Historical Chronicles',
+    gurmukhi: 'ਸਾਹਿਬਜ਼ਾਦਾ ਜੁਝਾਰ ਸਿੰਘ ਜੀ — Following his elder brother into battle at age fourteen.',
+    narration: 'Witnessing his elder brother’s sacrifice, fourteen-year-old Sahibzada Jujhar Singh Ji (born 1691) sought the Guru’s blessing to enter the field with another five-Singh jatha. Alongside him, three of the original Panj Pyare—Bhai Himmat Singh Ji, Bhai Mohkam Singh Ji, and Bhai Sahib Singh Ji—fought valiantly and fell in defense of the Garhi.',
+    modeType: 'SORTIE',
+    objectiveLabel: 'JATHA',
+    targetWaves: 2,
+    summary: 'Sahibzada Jujhar Singh Ji and three of the original Panj Pyare attained martyrdom at Chamkaur, distinct from the younger Sahibzade martyred days later at Sirhind.'
+  },
+  {
+    id: 7,
+    code: 'CH 7',
+    title: 'Gurmata of the Khalsa & Departure to Machhiwara',
+    dateLabel: 'Night of Chamkaur • Collective Khalsa Authority',
+    evidenceClass: 'TRADITIONAL',
+    evidenceText: 'CONFIRMED DEPARTURE / TRADITIONAL DETAILS',
+    sourceTag: 'Sources: Sri Gur Sobha, Zafarnama, Sikh Tradition',
+    gurmukhi: 'ਖ਼ਾਲਸਾ ਮੇਰੋ ਰੂਪ ਹੈ ਖ਼ਾਸ — The surviving Panj Pyare issued a Gurmata commanding the Guru to depart.',
+    narration: 'As night fell with only a handful of defenders alive, the surviving Sikhs—including Bhai Daya Singh Ji, Bhai Dharam Singh Ji, and Bhai Man Singh Ji—passed a collective Gurmata instructing Guru Gobind Singh Ji to leave the Garhi so the Khalsa movement would endure. Sikh tradition records Bhai Sangat Singh Ji (or Bhai Sant Singh Ji) wearing the Guru’s kalgi and attire on the parapet while the Guru departed barefoot toward Machhiwara, aided by Nabi Khan and Ghani Khan.',
+    modeType: 'ESCAPE',
+    objectiveLabel: 'EVADE',
+    targetWaves: 2,
+    summary: 'Obeying the collective Gurmata of the Khalsa, Guru Gobind Singh Ji slipped past the night watch toward Machhiwara and Dina-Kangar, where he composed the Zafarnama.'
+  }
+];
+
+// --- 2. COMPLETE 15-SECTION (A–O) HISTORICAL CODEX CONTENT ---
+const CODEX_SECTIONS = [
+  {
+    code: 'A',
+    title: 'A. Executive Historical Summary',
+    badgeClass: 'ev-confirmed',
+    badgeText: 'PRIMARY-SOURCE RECONSTRUCTION',
+    html: `
+      <p class="font-semibold text-amber-200">Primary Historical Foundation First:</p>
+      <p>The <strong>Battle of Chamkaur</strong> (<em>Chamkaur di Garhi</em>, <span class="gurmukhi">ਚਮਕੌਰ ਦੀ ਗੜ੍ਹੀ</span>) was fought in December 1704 CE (Poh Samvat 1761; dated to December 1705 CE in some chronologies—see Section I) between a small detachment of approximately forty Sikhs led by <strong>Guru Gobind Singh Ji</strong> and a substantially larger pursuing force of the Mughal provincial administration of Sirhind and Lahore, supported by allied Shivalik hill chiefs.</p>
+      <div class="bg-slate-900 border border-amber-500/40 rounded-xl p-3 space-y-1.5">
+        <div class="text-xs font-extrabold text-amber-300 uppercase">Core Attested Facts (What, When, Where, Who, Evidence)</div>
+        <ul class="list-disc pl-4 space-y-1 text-xs text-slate-200">
+          <li><strong>What Happened:</strong> Following the prolonged siege and winter evacuation of Anandpur Sahib and an ambush at the flooded Sarsa River, Guru Gobind Singh Ji and roughly forty surviving Sikhs fortified an elevated mud-brick residence (<em>kachi garhi</em>) at Chamkaur and held it through intense day-long assaults and five-Singh sorties before the Guru departed at night upon the collective resolution (<em>Gurmata</em>) of the surviving Khalsa.</li>
+          <li><strong>Where:</strong> Chamkaur Sahib (present-day Rupnagar district, Punjab, India), situated along the route between Ropar/Sarsa and Machhiwara/Malwa.</li>
+          <li><strong>Who:</strong> Defenders led by Guru Gobind Singh Ji, including his two elder sons (Sahibzada Ajit Singh Ji and Sahibzada Jujhar Singh Ji) and members of the Panj Pyare; opposing commanders included Wazir Khan (Faujdar of Sirhind), Zabardast Khan (Subahdar of Lahore), Nahar Khan, and hill-state contingents.</li>
+          <li><strong>Primary Evidence:</strong> Guru Gobind Singh Ji’s own Persian epistle <em>Zafarnama</em> (written shortly afterward from Dina-Kangar), Sainapati’s contemporary poetic chronicle <em>Sri Gur Sobha</em> (c. 1711), Mughal court newsletters/<em>Ahkam-i-Alamgiri</em>, and <em>Bhatt Vahis</em>.</li>
+        </ul>
+      </div>
+    `
+  },
+  {
+    code: 'B',
+    title: 'B. Complete Chronological Timeline',
+    badgeClass: 'ev-confirmed',
+    badgeText: 'CONFIRMED / WELL ATTESTED',
+    html: `
+      <div class="space-y-2.5 text-xs">
+        <div class="p-2.5 rounded-lg bg-slate-900 border-l-4 border-amber-400">
+          <div class="font-bold text-amber-300">30 March 1699 CE (Vaisakhi, Samvat 1756)</div>
+          <div>Guru Gobind Singh Ji inaugurates the <strong>Khalsa</strong> (<span class="gurmukhi">ਖ਼ਾਲਸਾ</span>) at Anandpur Sahib, initiating the <strong>Panj Pyare</strong> (<span class="gurmukhi">ਪੰਜ ਪਿਆਰੇ</span>) and establishing an egalitarian, sovereign spiritual-martial order.</div>
+        </div>
+        <div class="p-2.5 rounded-lg bg-slate-900 border-l-4 border-blue-400">
+          <div class="font-bold text-blue-300">1700 – 1704 CE • Escalating Shivalik & Mughal Hostilities</div>
+          <div>Alarmed by the growing autonomy and social equality of the Khalsa, Shivalik hill rajas (led by Raja Bhim Chand of Kahlur) seek Mughal imperial intervention from Emperor Aurangzeb, who is campaigning in the Deccan.</div>
+        </div>
+        <div class="p-2.5 rounded-lg bg-slate-900 border-l-4 border-amber-400">
+          <div class="font-bold text-amber-300">May – December 1704 CE • Prolonged Siege of Anandpur Sahib</div>
+          <div>Combined Mughal forces from Sirhind, Lahore, and Delhi alongside hill-state levies blockade Anandpur Sahib for several months. Food and fodder vanish; defenders subsist on tree bark and leaves.</div>
+        </div>
+        <div class="p-2.5 rounded-lg bg-slate-900 border-l-4 border-emerald-400">
+          <div class="font-bold text-emerald-300">December 1704 CE (Poh Samvat 1761) • Assurances & Evacuation</div>
+          <div>Imperial commanders and hill chiefs send solemn oaths (on the Quran and sacred cow) guaranteeing safe passage if Anandpur is vacated. The Khalsa evacuates at night.</div>
+        </div>
+        <div class="p-2.5 rounded-lg bg-slate-900 border-l-4 border-rose-400">
+          <div class="font-bold text-rose-300">Night of Sarsa Crossing • Ambush & Family Separation</div>
+          <div>Pursuing troops attack at the swollen Sarsa River. Manuscripts and supplies are lost; Mata Gujri Ji and the two younger Sahibzade (Zorawar Singh Ji & Fateh Singh Ji) are separated toward Sirhind.</div>
+        </div>
+        <div class="p-2.5 rounded-lg bg-slate-900 border-l-4 border-amber-400">
+          <div class="font-bold text-amber-300">Following Day • The Battle of Chamkaur (Chamkaur di Garhi)</div>
+          <div>Guru Gobind Singh Ji and ~40 Sikhs fortify Chaudhry Budhi Chand’s <em>garhi</em>. Sahibzada Ajit Singh Ji, Sahibzada Jujhar Singh Ji, three of the original Panj Pyare, and over thirty Singhs attain martyrdom. At night, obeying the Khalsa’s <em>Gurmata</em>, the Guru departs.</div>
+        </div>
+        <div class="p-2.5 rounded-lg bg-slate-900 border-l-4 border-rose-400">
+          <div class="font-bold text-rose-300">Days After Chamkaur • Martyrdom at Sirhind & Departure to Malwa</div>
+          <div>In Sirhind, Wazir Khan orders the execution of Sahibzada Zorawar Singh Ji (age 9) and Sahibzada Fateh Singh Ji (age 6/7); Mata Gujri Ji passes away in Thanda Burj. Guru Gobind Singh Ji traverses Machhiwara and Dina-Kangar, composing the <em>Zafarnama</em>, and later defeats pursuing Mughal troops at Khidrana (Muktsar).</div>
+        </div>
+      </div>
+    `
+  },
+  {
+    code: 'C',
+    title: 'C. Historical Background & Geography',
+    badgeClass: 'ev-confirmed',
+    badgeText: 'GEOGRAPHICAL & POLITICAL ANALYSIS',
+    html: `
+      <p><strong>1. Political Context (1704–1705 CE):</strong> Emperor <strong>Aurangzeb</strong> (r. 1658–1707) had been bogged down in the Deccan wars for over two decades, leaving provincial governors (<em>Subahdars</em>) and district commandants (<em>Faujdars</em>) in northern India with wide military latitude. In the Punjab foothills, the autonomous Hindu hill chiefs viewed Guru Gobind Singh Ji’s egalitarian Khalsa community—which rejected caste hierarchy and royal tribute—as a direct threat to their feudal authority.</p>
+      <p><strong>2. Strategic Geography & Route Map:</strong> Anandpur Sahib stood near the Sutlej River at the foot of the Shivalik hills. During the winter evacuation southward toward Ropar, the column had to cross the <strong>Sarsa River</strong>, a turbulent Himalayan stream prone to sudden winter flash floods. From the Sarsa crossing, Guru Gobind Singh Ji moved southwest to <strong>Chamkaur</strong> (roughly 35–40 km from Anandpur), while Mata Gujri Ji and the younger Sahibzade were taken south toward <strong>Sirhind</strong>.</p>
+      <!-- Interactive SVG Historical Route Map -->
+      <div class="bg-slate-900 border border-amber-500/40 rounded-xl p-3 my-2">
+        <div class="text-[11px] font-extrabold text-amber-300 uppercase mb-2">Strategic Campaign Map (1704 CE Routes)</div>
+        <svg viewBox="0 0 360 190" class="w-full h-auto rounded-lg bg-slate-950 border border-slate-800">
+          <!-- Shivalik Foothills -->
+          <path d="M0,35 Q90,10 180,30 T360,20 L360,0 L0,0 Z" fill="#1e293b"/>
+          <text x="240" y="18" fill="#94a3b8" font-size="9" font-family="sans-serif">SHIVALIK FOOTHILLS</text>
+          <!-- Sarsa & Sutlej Rivers -->
+          <path d="M295,15 Q255,65 215,95 T120,165" fill="none" stroke="#0284c7" stroke-width="4" opacity="0.6"/>
+          <text x="232" y="68" fill="#38bdf8" font-size="9" font-weight="bold">Sarsa River</text>
+          <!-- Route 1: Guru Gobind Singh Ji -->
+          <path d="M290,32 L245,78 L185,112 L115,122 L42,148" fill="none" stroke="#f59e0b" stroke-width="2.5" stroke-dasharray="5,3"/>
+          <!-- Route 2: Mata Gujri Ji & Younger Sahibzade to Sirhind -->
+          <path d="M245,78 L235,162" fill="none" stroke="#f43f5e" stroke-width="2" stroke-dasharray="3,3"/>
+          <!-- Locations -->
+          <circle cx="290" cy="32" r="5" fill="#fbbf24"/><text x="255" y="46" fill="#fef3c7" font-size="9" font-weight="bold">Anandpur Sahib</text>
+          <circle cx="245" cy="78" r="5" fill="#38bdf8"/><text x="253" y="81" fill="#bae6fd" font-size="9" font-weight="bold">Sarsa Crossing</text>
+          <circle cx="185" cy="112" r="6" fill="#f97316" stroke="#fff" stroke-width="1.5"/><text x="148" y="102" fill="#fed7aa" font-size="10" font-weight="bold">CHAMKAUR</text>
+          <circle cx="115" cy="122" r="4.5" fill="#fbbf24"/><text x="86" y="136" fill="#fde68a" font-size="9">Machhiwara</text>
+          <circle cx="42" cy="148" r="4.5" fill="#34d399"/><text x="14" y="164" fill="#a7f3d0" font-size="9">Dina (Zafarnama)</text>
+          <circle cx="235" cy="162" r="5" fill="#f43f5e"/><text x="243" y="166" fill="#fda4af" font-size="9" font-weight="bold">Sirhind (Fatehgarh)</text>
+        </svg>
+        <div class="flex justify-between text-[10px] text-slate-400 mt-1.5">
+          <span><span class="text-amber-400">━━</span> Guru Ji’s Route (Chamkaur → Malwa)</span>
+          <span><span class="text-rose-400">┄┄</span> Younger Sahibzade → Sirhind</span>
+        </div>
+      </div>
+    `
+  },
+  {
+    code: 'D',
+    title: 'D. Anandpur & The Evacuation',
+    badgeClass: 'ev-confirmed',
+    badgeText: 'CONTEMPORARY VS. TRADITIONAL',
+    html: `
+      <p><strong>A. Foundation of the Khalsa (Vaisakhi 1699):</strong> At Kesgarh Sahib in Anandpur, Guru Gobind Singh Ji called for heads willing to stand for Dharma, initiating the five volunteers—<strong>Bhai Daya Singh</strong>, <strong>Bhai Dharam Singh</strong>, <strong>Bhai Himmat Singh</strong>, <strong>Bhai Mohkam Singh</strong>, and <strong>Bhai Sahib Singh</strong>—as the <em>Panj Pyare</em>, and then knelt to receive <em>Amrit</em> from them. This institutionalized collective spiritual-temporal sovereignty (<em>Guru Khalsa Panth</em>).</p>
+      <p><strong>B. The Siege of Anandpur Sahib (1704):</strong> Contemporary evidence (Sainapati’s <em>Sri Gur Sobha</em> and the <em>Zafarnama</em>) confirms a prolonged blockade by imperial forces and hill rajas that cut off all grain and supplies. As starvation mounted, besieging commanders sent solemn written assurances—sworn upon the Quran by Mughal officers and upon the sacred cow by hill chiefs—pledging unmolested passage if the Guru vacated Anandpur.</p>
+      <p><strong>C. Evidence Distinction on the Evacuation:</strong></p>
+      <ul class="list-disc pl-4 space-y-1 text-xs">
+        <li><span class="ev-confirmed px-1.5 py-0.5 rounded text-[10px] font-bold">CONFIRMED</span> Guru Gobind Singh Ji explicitly indicts the broken Quranic oaths in the <em>Zafarnama</em>, confirming that the evacuation followed formal guarantees of safe conduct which were immediately violated.</li>
+        <li><span class="ev-traditional px-1.5 py-0.5 rounded text-[10px] font-bold">TRADITIONAL ACCOUNT</span> Later 18th/19th-century chronicles (<em>Suraj Prakash</em>, <em>Panth Prakash</em>) elaborate on Guru Ji testing the besiegers’ sincerity by sending out bullocks laden with discarded rags/ashes (<em>bhandar</em>) first, which were looted, as well as the signing of a <em>bedava</em> (letter of disclaimer) by forty Majha Sikhs who later redeemed themselves at Muktsar.</li>
+      </ul>
+    `
+  },
+  {
+    code: 'E',
+    title: 'E. The Four Sahibzade Biographies',
+    badgeClass: 'ev-confirmed',
+    badgeText: 'SEPARATE HISTORICAL BIOGRAPHIES',
+    html: `
+      <p class="text-xs text-amber-200 font-semibold">Historical Note: The two elder Sahibzade attained martyrdom fighting in battle at <strong>Chamkaur</strong>, whereas the two younger Sahibzade were captured after the Sarsa separation and executed days later at <strong>Sirhind</strong>. These two distinct events must never be merged.</p>
+      <div class="space-y-3 text-xs">
+        <div class="p-3 rounded-xl bg-slate-900 border border-amber-500/40">
+          <div class="font-extrabold text-amber-300 text-sm">1. Sahibzada Ajit Singh Ji (1687 – Dec 1704 CE • Age 18)</div>
+          <p class="mt-1"><strong>Background & Training:</strong> Born at Paonta Sahib to Mata Sundari Ji and Guru Gobind Singh Ji, educated in Gurmukhi, Persian, classical literature, horsemanship, archery, and swordsmanship at Anandpur.</p>
+          <p><strong>Earlier Leadership:</strong> Led relief expeditions around Anandpur, including the rescue of a Brahmin’s abducted bride from Bassi Pathana (1703) and defense of Taragarh/Nirmohgarh.</p>
+          <p><strong>Martyrdom at Chamkaur:</strong> Volunteered to lead a five-Singh sortie out of the <em>garhi</em> when ammunition ran low; fought with lance and sword until overwhelmed, attaining <em>Shaheedi</em> at Chamkaur.</p>
+        </div>
+        <div class="p-3 rounded-xl bg-slate-900 border border-amber-500/40">
+          <div class="font-extrabold text-amber-300 text-sm">2. Sahibzada Jujhar Singh Ji (1691 – Dec 1704 CE • Age 14)</div>
+          <p class="mt-1"><strong>Background & Training:</strong> Born at Anandpur Sahib to Mata Jito Ji and Guru Gobind Singh Ji; trained alongside his elder brother in martial arts and Khalsa discipline.</p>
+          <p><strong>Martyrdom at Chamkaur:</strong> Immediately following Sahibzada Ajit Singh Ji’s fall, fourteen-year-old Jujhar Singh Ji requested permission to enter the battlefield. Leading the next five-Singh <em>jatha</em>, he charged into the encircling ranks and attained martyrdom at Chamkaur.</p>
+        </div>
+        <div class="p-3 rounded-xl bg-slate-900 border border-rose-500/40">
+          <div class="font-extrabold text-rose-300 text-sm">3. Sahibzada Zorawar Singh Ji (1696 – Dec 1704 CE • Age 9)</div>
+          <p class="mt-1"><strong>Separation & Capture (Separate from Chamkaur):</strong> Separated from Guru Gobind Singh Ji during the chaotic night crossing of the Sarsa River along with his grandmother Mata Gujri Ji and younger brother Fateh Singh Ji. Betrayed by their former domestic servant Gangu at Saheri, they were handed over to the authorities at Morinda and imprisoned in the cold tower (<em>Thanda Burj</em>) at <strong>Sirhind</strong>.</p>
+          <p><strong>Martyrdom at Sirhind:</strong> Brought before Nawab Wazir Khan’s court, nine-year-old Zorawar Singh Ji steadfastly refused to convert to Islam in exchange for life and wealth, leading to his execution (bricked alive / beheaded per sources) at Fatehgarh Sahib (Sirhind).</p>
+        </div>
+        <div class="p-3 rounded-xl bg-slate-900 border border-rose-500/40">
+          <div class="font-extrabold text-rose-300 text-sm">4. Sahibzada Fateh Singh Ji (1699 – Dec 1704 CE • Age 6/7)</div>
+          <p class="mt-1"><strong>Imprisonment & Courage at Sirhind:</strong> Youngest son of Guru Gobind Singh Ji, imprisoned with Mata Gujri Ji and Zorawar Singh Ji in Sirhind. Standing beside his nine-year-old brother in Wazir Khan’s court, Fateh Singh Ji echoed his brother’s refusal to abandon the Sikh faith, attaining martyrdom at Sirhind.</p>
+        </div>
+      </div>
+    `
+  },
+  {
+    code: 'F',
+    title: 'F. Battle of Chamkaur Narrative',
+    badgeClass: 'ev-confirmed',
+    badgeText: 'CHRONOLOGICAL BATTLE RECONSTRUCTION',
+    html: `
+      <p><strong>1. Arrival & Occupation of the Garhi:</strong> Exhausted and wet from the winter crossing of the Sarsa, Guru Gobind Singh Ji and roughly forty Sikhs arrived at Chamkaur and secured the mud-brick haveli (<em>kachi garhi</em>) of Chaudhry Budhi Chand. Though lacking artillery or stone ramparts, its elevated two-story terrace commanded clear fields of fire over the flat surrounding fields.</p>
+      <p><strong>2. Opposing Forces & Weaponry:</strong> Imperial forces were commanded by <strong>Wazir Khan</strong> (Faujdar of Sirhind) and <strong>Zabardast Khan</strong> (Subahdar of Lahore), joined by hill-chief contingents. In the <em>Zafarnama</em>, Guru Gobind Singh Ji states that forty men (<em>chihal tan</em>) faced an overwhelming host—poetically rendered as a "lakh" (hundred thousand) to express extreme numerical disparity rather than a literal muster roll. Both sides used composite bows, matchlock muskets (<em>tufang</em>), spears, and curved swords (<em>talwar/kirpan</em>).</p>
+      <p><strong>3. The Fighting & Sorties:</strong> Stationing small groups at the four walls and the main timber entrance, Guru Gobind Singh Ji directed disciplined arrow volleys from the upper terrace. When Mughal officer <strong>Nahar Khan</strong> attempted to scale or rush the wall, he was killed by an arrow; another officer, Khwaja Muhammad (or Ghairat Khan), took cover behind a wall. Once arrows and gunpowder were depleted, the defenders emerged in five-Singh <em>jathas</em> to fight hand-to-hand outside the gate—including the sorties of Sahibzada Ajit Singh Ji, Sahibzada Jujhar Singh Ji, and three of the Panj Pyare (Bhai Himmat Singh, Bhai Mohkam Singh, Bhai Sahib Singh).</p>
+      <p><strong>4. The Gurmata & Departure:</strong> By nightfall, only a handful of defenders survived inside the Garhi. Invoking the supreme collective authority of the Khalsa, the surviving Singhs (led by Bhai Daya Singh, Bhai Dharam Singh, and Bhai Man Singh) passed a formal <em>Gurmata</em> instructing Guru Gobind Singh Ji to depart so the Panth’s leadership would survive. <span class="ev-traditional px-1.5 py-0.5 rounded text-[10px] font-bold">TRADITIONAL ACCOUNT</span> Sikh tradition recounts that Bhai Sangat Singh Ji (or Bhai Sant Singh Ji), who closely resembled the Guru, wore the Guru’s plume (<em>kalgi</em>) and attire on the upper parapet, fighting the next morning until martyred while Guru Ji traversed the night toward Machhiwara, assisted by two Rohilla Pathan brothers, <strong>Nabi Khan</strong> and <strong>Ghani Khan</strong>.</p>
+    `
+  },
+  {
+    code: 'G',
+    title: 'G. Military & Strategic Analysis',
+    badgeClass: 'ev-confirmed',
+    badgeText: 'MILITARY HISTORY ASSESSMENT',
+    html: `
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs">
+        <div class="p-2.5 rounded-lg bg-slate-900 border border-slate-700">
+          <div class="font-bold text-amber-300">Force Disparity & Force Multiplication</div>
+          <div>By occupying a compact mud-brick enclosure, forty defenders neutralized the besiegers’ numerical advantage: only a narrow frontage of attackers could approach the gate or walls simultaneously, turning open-field encirclement into a bottleneck.</div>
+        </div>
+        <div class="p-2.5 rounded-lg bg-slate-900 border border-slate-700">
+          <div class="font-bold text-amber-300">Ammunition & Supply Constraints</div>
+          <div>With no supply train after the Sarsa crossing, ammunition conservation dictated every phase—shifting from long-range archery and matchlock fire to controlled five-Singh shock sorties once quivers emptied.</div>
+        </div>
+        <div class="p-2.5 rounded-lg bg-slate-900 border border-slate-700">
+          <div class="font-bold text-amber-300">Leadership & Cohesion</div>
+          <div>Guru Gobind Singh Ji’s visible presence on the upper terrace, combined with the personal sacrifice of his own sons and the Panj Pyare, produced extraordinary unit cohesion under hopeless odds.</div>
+        </div>
+        <div class="p-2.5 rounded-lg bg-slate-900 border border-slate-700">
+          <div class="font-bold text-amber-300">Tactical Loss vs. Strategic Survival</div>
+          <div>While the Garhi could not be held permanently, the survival of Guru Gobind Singh Ji and the senior Panj Pyare preserved the political and spiritual command of the Khalsa, enabling the regrouping at Muktsar and Banda Singh Bahadur’s subsequent campaign.</div>
+        </div>
+      </div>
+    `
+  },
+  {
+    code: 'H',
+    title: 'H. The Zafarnama (Epistle of Victory)',
+    badgeClass: 'ev-confirmed',
+    badgeText: 'PRIMARY SOURCE ANALYSIS',
+    html: `
+      <p>Composed in classical Persian verse (<em>masnavi</em> meter) by Guru Gobind Singh Ji at Dina-Kangar in Malwa shortly after Chamkaur, the <strong>Zafarnama</strong> (<span class="gurmukhi">ਜ਼ਫ਼ਰਨਾਮਾ</span>, "Epistle of Victory") was addressed directly to Emperor Aurangzeb and carried to the Deccan by Bhai Daya Singh Ji and Bhai Dharam Singh Ji.</p>
+      <p><strong>Historical & Moral Significance:</strong> As a contemporary primary document authored by the principal participant, the <em>Zafarnama</em> indicts Aurangzeb’s officials for perjury on the Quran, defends the moral legitimacy of armed resistance when peaceful avenues are exhausted, and establishes the core facts of the forty defenders at Chamkaur.</p>
+      <div class="bg-slate-900 border border-amber-500/50 rounded-xl p-3 space-y-2 text-xs">
+        <div class="font-bold text-amber-300">Selected Attributed Verses (Translated from Persian)</div>
+        <div class="italic text-slate-200">"What could forty hungry men do when a countless host fell upon them unawares? Those who broke their oaths came swiftly with swords, arrows, and muskets. Driven to extremity, I entered the fray and discharged arrows with skill. When all other affairs have passed beyond every remedy, it is lawful to bring the hand to the hilt of the sword."</div>
+        <div class="text-[11px] text-slate-400">Attribution: Zafarnama, vv. 19–22 (standard recension in Dasam Granth / historical manuscripts). Note: Rendered in faithful English prose translation; not claimed as a literal word-for-word metrical rendering.</div>
+      </div>
+    `
+  },
+  {
+    code: 'I',
+    title: 'I. Historical Debate: 1704 or 1705?',
+    badgeClass: 'ev-disputed',
+    badgeText: 'DISPUTED / CHRONOLOGICAL COMPARISON',
+    html: `
+      <p>Modern historians openly recognize a one-year chronological discrepancy between <strong>December 1704 CE</strong> (Poh Samvat 1761) and <strong>December 1705 CE</strong> (Poh Samvat 1762) for the evacuation of Anandpur and the Battle of Chamkaur. This arises from differences in converting Bikrami Samvat dates, interpreting references in the <em>Zafarnama</em>, and reconciling Mughal court newsletters (<em>Akhbarat</em>).</p>
+      <div class="overflow-x-auto border border-slate-700 rounded-xl my-2">
+        <table class="w-full text-left border-collapse text-[11px]">
+          <thead>
+            <tr class="bg-slate-900 text-amber-300 border-b border-slate-700">
+              <th class="p-2">Source</th>
+              <th class="p-2">Date / Chronology</th>
+              <th class="p-2">Nature of Source</th>
+              <th class="p-2">Reliability & Limits</th>
+              <th class="p-2">Interpretation</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-slate-800 bg-slate-950">
+            <tr>
+              <td class="p-2 font-bold text-white">Bikrami / Bhatt Vahis</td>
+              <td class="p-2 text-amber-200">Poh 1761 BK (Dec 1704 CE)</td>
+              <td class="p-2">Contemporary genealogical & bardic registers</td>
+              <td class="p-2">Recorded close to events; Samvat year boundaries require careful conversion</td>
+              <td class="p-2">Places evacuation & Chamkaur in late Dec 1704 CE</td>
+            </tr>
+            <tr>
+              <td class="p-2 font-bold text-white">Sri Gur Sobha (Sainapati)</td>
+              <td class="p-2 text-amber-200">c. 1711 CE (relative sequence)</td>
+              <td class="p-2">Contemporary poetic biography by court poet</td>
+              <td class="p-2">High eyewitness proximity; uses poetic sequence rather than Gregorian dates</td>
+              <td class="p-2">Confirms exact sequence: siege → Sarsa → Chamkaur → Malwa</td>
+            </tr>
+            <tr>
+              <td class="p-2 font-bold text-white">Zafarnama & Ahkam-i-Alamgiri</td>
+              <td class="p-2 text-amber-200">1705–1706 CE correspondence</td>
+              <td class="p-2">Primary royal epistle & Mughal imperial orders</td>
+              <td class="p-2">Aurangzeb’s orders in Ahmadnagar (1706) show Guru Ji was in Malwa by 1705–06</td>
+              <td class="p-2">Used by scholars to argue either Dec 1704 or Dec 1705</td>
+            </tr>
+            <tr>
+              <td class="p-2 font-bold text-white">Encyclopaedia of Sikhism (Ed. Harbans Singh)</td>
+              <td class="p-2 text-amber-200">Dec 1705 CE (or Dec 1704)</td>
+              <td class="p-2">Modern academic reference encyclopedia</td>
+              <td class="p-2">Synthesizes Sikh & Persian sources; notes 1705 in several entries</td>
+              <td class="p-2">Follows Kahan Singh Nabha / traditional 1705 dating</td>
+            </tr>
+            <tr>
+              <td class="p-2 font-bold text-white">J.S. Grewal (The Sikhs of the Punjab)</td>
+              <td class="p-2 text-amber-200">December 1704 CE</td>
+              <td class="p-2">Academic historiography (Cambridge)</td>
+              <td class="p-2">Cross-checks Mughal Akhbarat & Bhatt Vahis rigorously</td>
+              <td class="p-2">Establishes Dec 1704 CE as most consistent with imperial movements</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    `
+  },
+  {
+    code: 'J',
+    title: 'J. Aftermath & Historical Consequences',
+    badgeClass: 'ev-confirmed',
+    badgeText: 'POST-CHAMKAUR DEVELOPMENTS',
+    html: `
+      <p><strong>1. Tragedy at Sirhind:</strong> Within days of Chamkaur, Mata Gujri Ji passed away at Sirhind upon learning of the execution of her two young grandsons, Sahibzada Zorawar Singh Ji and Sahibzada Fateh Singh Ji, ordered by Nawab Wazir Khan despite the protest of Nawab Sher Muhammad Khan of Malerkotla (<em>Haah da Naara</em>).</p>
+      <p><strong>2. Battle of Muktsar (Khidrana):</strong> Regrouping in the Malwa region, Guru Gobind Singh Ji was pursued by Wazir Khan’s forces to the pool of Khidrana (1705). The forty Sikhs who had earlier signed a disclaimer at Anandpur returned under Mai Bhago Ji and Bhai Maha Singh Ji, fighting to the death and halting the Mughal pursuit; the Guru tore up their disclaimer and blessed them as the <em>Chali Mukte</em> (Forty Liberated Ones).</p>
+      <p><strong>3. Literary & Political Legacy:</strong> At Talwandi Sabo (Damdama Sahib), Guru Gobind Singh Ji prepared the final recension of the <em>Adi Granth</em> (Guru Granth Sahib Ji). Following Aurangzeb’s death in 1707 and the Guru’s passing at Nanded in 1708, Banda Singh Bahadur rallied the Khalsa in Punjab, defeating and killing Wazir Khan at the Battle of Chappar Chiri (1710) and dismantling Mughal feudal hegemony in Sirhind.</p>
+    `
+  },
+  {
+    code: 'K',
+    title: 'K. Chamkaur Sahib Today',
+    badgeClass: 'ev-confirmed',
+    badgeText: 'HERITAGE & MEMORIAL SITES',
+    html: `
+      <p>Located in Rupnagar district, Punjab (approx. 40 km northeast of Chandigarh), <strong>Sri Chamkaur Sahib</strong> preserves the sacred sites of the 1704 battle:</p>
+      <ul class="list-disc pl-4 space-y-1.5 text-xs">
+        <li><strong>Gurdwara Sri Garhi Sahib:</strong> Marks the exact site of Chaudhry Budhi Chand’s mud-brick <em>garhi</em> defended by Guru Gobind Singh Ji and the forty Singhs.</li>
+        <li><strong>Gurdwara Sri Qatalgarh Sahib:</strong> Commemorates the open battlefield outside the Garhi where Sahibzada Ajit Singh Ji, Sahibzada Jujhar Singh Ji, the three Panj Pyare, and the thirty-plus Singhs attained martyrdom.</li>
+        <li><strong>Gurdwara Sri Damdama Sahib & Gurdwara Tarigarh Sahib:</strong> Mark the places where Guru Gobind Singh Ji first arrived at Chamkaur and observed the deployment of the besieging forces.</li>
+        <li><strong>Annual Commemoration:</strong> Every December (during the month of <em>Poh</em>), hundreds of thousands gather for the solemn <em>Shaheedi Jor Mela</em> to honor the sacrifice of the Sahibzade and the forty martyrs.</li>
+      </ul>
+    `
+  },
+  {
+    code: 'L',
+    title: 'L. 14-Chapter Documentary Screenplay',
+    badgeClass: 'ev-traditional',
+    badgeText: 'HISTORICALLY GROUNDED SCREENPLAY',
+    html: `
+      <p class="text-xs text-slate-300">Structured 14-chapter documentary treatment adhering strictly to period costumes (dumalla/dastar turbans, steel chakrams, chainmail/cotton armor, Mughal jama & turbans), winter Punjabi topography, and zero invented historical testimony:</p>
+      <div class="space-y-2 text-xs">
+        <div class="p-2 bg-slate-900 rounded"><strong>1. The Rise of the Khalsa (1699):</strong> Wide shot of Kesgarh Sahib; close-up on flowing amrit and five steel kirpans; narrator introduces the Panj Pyare.</div>
+        <div class="p-2 bg-slate-900 rounded"><strong>2. The Siege of Anandpur:</strong> Winter mist over stone ramparts; empty grain stores; emaciated horses; archival map of the blockade.</div>
+        <div class="p-2 bg-slate-900 rounded"><strong>3. The Broken Assurances:</strong> Close-up on sealed Persian scroll bearing oaths; night evacuation columns lit by sparse torches.</div>
+        <div class="p-2 bg-slate-900 rounded"><strong>4. The Crossing of the Sarsa:</strong> Rushing glacial river at night; silhouettes of horses and foot soldiers struggling against current and musket flashes.</div>
+        <div class="p-2 bg-slate-900 rounded"><strong>5. The Separation of a Family:</strong> Split-frame geography showing Mata Gujri Ji and the younger Sahibzade turning south while the Guru’s band rides toward Chamkaur.</div>
+        <div class="p-2 bg-slate-900 rounded"><strong>6. The Arrival at Chamkaur:</strong> Dawn light over mud-brick walls of Chaudhry Budhi Chand’s <em>kachi garhi</em>; forty exhausted Singhs securing the wooden gate.</div>
+        <div class="p-2 bg-slate-900 rounded"><strong>7. The Garhi Under Siege:</strong> Aerial-style tactical diagram dissolving into Mughal cavalry standards encircling the mustard fields.</div>
+        <div class="p-2 bg-slate-900 rounded"><strong>8. Sahibzada Ajit Singh Ji:</strong> Eighteen-year-old Ajit Singh Ji fastening his turban and steel shield before leading five Singhs through the timber gate.</div>
+        <div class="p-2 bg-slate-900 rounded"><strong>9. Sahibzada Jujhar Singh Ji:</strong> Fourteen-year-old Jujhar Singh Ji bowing before his father and charging into the midday dust with his jatha.</div>
+        <div class="p-2 bg-slate-900 rounded"><strong>10. The Final Defence:</strong> Empty quivers on the upper parapet; Bhai Himmat Singh, Bhai Mohkam Singh, and Bhai Sahib Singh falling in close combat.</div>
+        <div class="p-2 bg-slate-900 rounded"><strong>11. The Guru’s Departure:</strong> Candlelit night council inside the Garhi; the surviving Panj Pyare passing the Gurmata; Bhai Sangat Singh on the parapet.</div>
+        <div class="p-2 bg-slate-900 rounded"><strong>12. The Fate of the Younger Sahibzade:</strong> Cut to Sirhind’s Thanda Burj and Wazir Khan’s court—solemn, dignified remembrance of Zorawar Singh Ji and Fateh Singh Ji.</div>
+        <div class="p-2 bg-slate-900 rounded"><strong>13. The Zafarnama:</strong> Candlelight at Dina-Kangar; reed pen inscribing Persian couplets on paper; Bhai Daya Singh departing southward.</div>
+        <div class="p-2 bg-slate-900 rounded"><strong>14. The Legacy of Chamkaur:</strong> Modern dawn mist lifting over Gurdwara Garhi Sahib and Qatalgarh Sahib as morning kirtan echoes across the plains.</div>
+      </div>
+    `
+  },
+  {
+    code: 'M',
+    title: 'M. Glossary of Sikh & Persian Terms',
+    badgeClass: 'ev-confirmed',
+    badgeText: 'GURMUKHI • ROMAN • ENGLISH',
+    html: `
+      <div class="grid grid-cols-1 gap-2 text-xs">
+        <div class="p-2 bg-slate-900 rounded"><strong>Khalsa (<span class="gurmukhi">ਖ਼ਾਲਸਾ</span>):</strong> Literally "sovereign/pure"; the initiated community of Sikhs established by Guru Gobind Singh Ji in 1699.</div>
+        <div class="p-2 bg-slate-900 rounded"><strong>Panj Pyare (<span class="gurmukhi">ਪੰਜ ਪਿਆਰੇ</span>):</strong> "The Five Beloved Ones"; the five founding initiates who embodied collective Khalsa leadership.</div>
+        <div class="p-2 bg-slate-900 rounded"><strong>Sahibzada (<span class="gurmukhi">ਸਾਹਿਬਜ਼ਾਦਾ</span>):</strong> Respectful honorific ("noble son") applied to the four sons of Guru Gobind Singh Ji.</div>
+        <div class="p-2 bg-slate-900 rounded"><strong>Garhi (<span class="gurmukhi">ਗੜ੍ਹੀ</span>):</strong> A small fortified mud-brick residence or enclosure (<em>kachi garhi</em>).</div>
+        <div class="p-2 bg-slate-900 rounded"><strong>Shaheedi (<span class="gurmukhi">ਸ਼ਹੀਦੀ</span>):</strong> Martyrdom; supreme self-sacrifice in defense of truth, justice, and freedom of conscience.</div>
+        <div class="p-2 bg-slate-900 rounded"><strong>Gurmata (<span class="gurmukhi">ਗੁਰਮਤਾ</span>):</strong> A collective, binding resolution passed by the Khalsa in the presence of the Guru or Guru Granth Sahib.</div>
+        <div class="p-2 bg-slate-900 rounded"><strong>Jatha (<span class="gurmukhi">ਜਥਾ</span>):</strong> A cohesive tactical squad or detachment of Sikh warriors (typically five Singhs at Chamkaur).</div>
+        <div class="p-2 bg-slate-900 rounded"><strong>Zafarnama (<span class="gurmukhi">ਜ਼ਫ਼ਰਨਾਮਾ</span>):</strong> "Epistle of Victory"; Guru Gobind Singh Ji’s Persian verse letter to Emperor Aurangzeb.</div>
+        <div class="p-2 bg-slate-900 rounded"><strong>Subahdar / Faujdar:</strong> Mughal provincial governor (e.g., Zabardast Khan of Lahore) and military district commandant (e.g., Wazir Khan of Sirhind).</div>
+      </div>
+    `
+  },
+  {
+    code: 'N',
+    title: 'N. Annotated Bibliography & Sources',
+    badgeClass: 'ev-confirmed',
+    badgeText: 'ACADEMIC & PRIMARY REFERENCES',
+    html: `
+      <ul class="list-disc pl-4 space-y-2 text-xs">
+        <li><strong>Guru Gobind Singh Ji, <em>Zafarnama</em> (1705/1706):</strong> Primary Persian epistle preserved in the <em>Dasam Granth</em> and critical editions (e.g., trans. Navtej Sarna, Penguin Books, 2011). Essential firsthand testimony of the forty Singhs at Chamkaur and broken oaths.</li>
+        <li><strong>Sainapati, <em>Sri Gur Sobha</em> (c. 1711 CE):</strong> Edited by Ganda Singh (Punjabi University, Patiala, 1967). Contemporary Braj/Punjabi poetic chronicle by a poet of Guru Gobind Singh Ji’s court detailing Anandpur, Sarsa, and Chamkaur.</li>
+        <li><strong>Inayatullah Khan Kashmiri, <em>Ahkam-i-Alamgiri</em> (early 18th c.):</strong> Imperial Mughal orders of Emperor Aurangzeb containing correspondence regarding Guru Gobind Singh Ji in 1705–1706.</li>
+        <li><strong><em>Bhatt Vahis</em> (Talauda & Bhadson registers):</strong> Contemporary genealogical records compiled by family bards recording dates and martyrs of Anandpur, Chamkaur, and Sirhind.</li>
+        <li><strong>J.S. Grewal, <em>The Sikhs of the Punjab</em> (Cambridge University Press, 1990):</strong> Standard academic history analyzing the political, military, and chronological dimensions of 1699–1708.</li>
+        <li><strong>Harbans Singh (Ed.), <em>The Encyclopaedia of Sikhism</em> (Punjabi University, Patiala, 1992–1998):</strong> Comprehensive scholarly reference entries on Chamkaur, the Sahibzade, Panj Pyare, and Zafarnama.</li>
+        <li><strong>Khushwant Singh, <em>A History of the Sikhs, Vol. 1: 1469–1839</em> (Oxford University Press, 1963):</strong> Accessible narrative history contextualizing the Mughal-Sikh conflict.</li>
+      </ul>
+    `
+  },
+  {
+    code: 'O',
+    title: 'O. Final Historical Assessment',
+    badgeClass: 'ev-confirmed',
+    badgeText: 'HISTORICAL CONCLUSION',
+    html: `
+      <p>The Battle of Chamkaur stands in world military and religious history not because a small fortress could physically withstand an empire indefinitely, but because <strong>moral conviction, disciplined leadership, and collective sovereignty</strong> transformed an apparent tactical encirclement into a lasting spiritual and political victory.</p>
+      <p>By refusing to surrender conscience to coercion—and by placing the survival of the collective <em>Khalsa</em> above personal safety—Guru Gobind Singh Ji, the Sahibzade, the Panj Pyare, and the forty Singhs of Chamkaur forged an enduring standard of courage, human dignity, and resistance to tyranny.</p>
+    `
+  }
+];
+
+// --- 3. HISTORICAL WEB AUDIO SOUNDSCAPE (Nagara War Drums, Bow/Musket, Tanpura Drone) ---
+class HistoricalAudio {
+  constructor() {
+    this.ctx = null;
+    this.muted = false;
+    this.droneOsc1 = null;
+    this.droneOsc2 = null;
+    this.droneGain = null;
+  }
+
+  unlock() {
+    try {
+      if (!this.ctx) {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (AudioCtx) this.ctx = new AudioCtx();
+      }
+      if (this.ctx && this.ctx.state === 'suspended') {
+        this.ctx.resume().catch(() => {});
+      }
+      this.ensureDrone();
+    } catch (_) {}
+  }
+
+  ensureDrone() {
+    if (!this.ctx || this.droneOsc1) return;
+    try {
+      const now = this.ctx.currentTime;
+      this.droneOsc1 = this.ctx.createOscillator();
+      this.droneOsc2 = this.ctx.createOscillator();
+      this.droneGain = this.ctx.createGain();
+      const filter = this.ctx.createBiquadFilter();
+
+      // Sa - Pa (D3 & A3) meditative tanpura-style fifth
+      this.droneOsc1.type = 'triangle';
+      this.droneOsc1.frequency.setValueAtTime(146.83, now);
+      this.droneOsc2.type = 'sine';
+      this.droneOsc2.frequency.setValueAtTime(220.0, now);
+
+      filter.type = 'lowpass';
+      filter.frequency.setValueAtTime(340, now);
+
+      this.droneGain.gain.setValueAtTime(0.0001, now);
+
+      this.droneOsc1.connect(filter);
+      this.droneOsc2.connect(filter);
+      filter.connect(this.droneGain);
+      this.droneGain.connect(this.ctx.destination);
+
+      this.droneOsc1.start();
+      this.droneOsc2.start();
+    } catch (_) {}
+  }
+
+  setDroneActive(active) {
+    if (!this.ctx || !this.droneGain) return;
+    try {
+      const now = this.ctx.currentTime;
+      const target = (!this.muted && active) ? 0.022 : 0.0001;
+      this.droneGain.gain.setTargetAtTime(target, now, 0.25);
+    } catch (_) {}
+  }
+
+  toggleMute() {
+    this.muted = !this.muted;
+    if (this.muted) this.setDroneActive(false);
+    return this.muted;
+  }
+
+  playArrowSalvo() {
+    if (this.muted || !this.ctx || this.ctx.state !== 'running') return;
+    try {
+      const now = this.ctx.currentTime;
+      for (let i = 0; i < 3; i++) {
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = 'triangle';
+        const t = now + i * 0.035;
+        osc.frequency.setValueAtTime(420 - i * 40, t);
+        osc.frequency.exponentialRampToValueAtTime(135, t + 0.09);
+        gain.gain.setValueAtTime(0.06, t);
+        gain.gain.exponentialRampToValueAtTime(0.001, t + 0.095);
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+        osc.start(t);
+        osc.stop(t + 0.1);
+      }
+    } catch (_) {}
+  }
+
+  playNagaraDrum(heavy = false) {
+    if (this.muted || !this.ctx || this.ctx.state !== 'running') return;
+    try {
+      const now = this.ctx.currentTime;
+      const osc = this.ctx.createOscillator();
+      const gain = this.ctx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(heavy ? 135 : 175, now);
+      osc.frequency.exponentialRampToValueAtTime(42, now + (heavy ? 0.34 : 0.2));
+      gain.gain.setValueAtTime(heavy ? 0.18 : 0.11, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + (heavy ? 0.36 : 0.22));
+      osc.connect(gain);
+      gain.connect(this.ctx.destination);
+      osc.start(now);
+      osc.stop(now + 0.38);
+    } catch (_) {}
+  }
+
+  playJaikaraCadence() {
+    if (this.muted || !this.ctx || this.ctx.state !== 'running') return;
+    try {
+      const now = this.ctx.currentTime;
+      // Rhythmic Nagara + Brass Horn interval
+      [0, 0.14, 0.28, 0.48].forEach((offset, idx) => {
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = idx === 3 ? 'sawtooth' : 'sine';
+        osc.frequency.setValueAtTime(idx === 3 ? 293.66 : 150, now + offset);
+        if (idx < 3) osc.frequency.exponentialRampToValueAtTime(48, now + offset + 0.15);
+        gain.gain.setValueAtTime(idx === 3 ? 0.07 : 0.14, now + offset);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + offset + (idx === 3 ? 0.45 : 0.16));
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+        osc.start(now + offset);
+        osc.stop(now + offset + 0.48);
+      });
+    } catch (_) {}
+  }
+
+  playSteelClash() {
+    if (this.muted || !this.ctx || this.ctx.state !== 'running') return;
+    try {
+      const now = this.ctx.currentTime;
+      const osc = this.ctx.createOscillator();
+      const gain = this.ctx.createGain();
+      osc.type = 'square';
+      osc.frequency.setValueAtTime(980, now);
+      osc.frequency.exponentialRampToValueAtTime(320, now + 0.08);
+      gain.gain.setValueAtTime(0.045, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.085);
+      osc.connect(gain);
+      gain.connect(this.ctx.destination);
+      osc.start(now);
+      osc.stop(now + 0.09);
+    } catch (_) {}
+  }
+}
+
+const audio = new HistoricalAudio();
+
+// --- 4. RESPONSIVE LOGICAL CANVAS SETUP ---
+const viewportSection = document.getElementById('viewport-section');
+const canvas = document.getElementById('gameCanvas');
+const ctx = canvas.getContext('2d');
+
+const W = 480;
+let H = 640;
+
+function syncCanvasResolution() {
+  const rect = viewportSection.getBoundingClientRect();
+  if (rect.width <= 0 || rect.height <= 0) return;
+  const aspect = rect.height / rect.width;
+  H = Math.round(W * aspect);
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  canvas.width = Math.round(W * dpr);
+  canvas.height = Math.round(H * dpr);
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+}
+
+const resizeObserver = new ResizeObserver(() => syncCanvasResolution());
+resizeObserver.observe(viewportSection);
+syncCanvasResolution();
+
+function clamp(val, min, max) {
+  return Math.max(min, Math.min(max, val));
+}
+
+// --- 5. GAME STATE & ENTITIES ---
+const state = {
+  mode: 'MENU', // MENU, CUTSCENE, PLAYING, PAUSED, VICTORY, DEFEAT
+  selectedChapterIdx: 2, // Default to Ch 3: Fortifying the Kachi Garhi at Chamkaur
+  cutsceneTimer: 0,
+  cutsceneDuration: 11.0,
+  garhiIntegrity: 100,
+  arrows: 120,
+  defendersCount: 40,
+  wave: 1,
+  maxWaves: 3,
+  waveEnemiesRemaining: 0,
+  spawnTimer: 0,
+  volleyCooldown: 0,
+  sortieCooldown: 0,
+  rallyCooldown: 0,
+  aimAngle: Math.PI / 2, // Default aiming South toward main gate
+  shakeTime: 0,
+  shakeIntensity: 0,
+  winterMistOffset: 0
+};
+
+// Jatha (5-Singh Sortie Squad)
+const jatha = {
+  active: false,
+  x: W / 2,
+  y: H * 0.46,
+  timer: 0,
+  slashTimer: 0
+};
+
+let attackers = [];
+let arrows = [];
+let enemyProjectiles = [];
+let particles = [];
+let floatingPopups = [];
+let mistParticles = [];
+
+function initWinterMist() {
+  mistParticles = [];
+  for (let i = 0; i < 36; i++) {
+    mistParticles.push({
+      x: Math.random() * W,
+      y: Math.random() * H,
+      vx: 14 + Math.random() * 22,
+      vy: 4 + Math.random() * 10,
+      radius: 18 + Math.random() * 34,
+      alpha: 0.04 + Math.random() * 0.06
+    });
+  }
+}
+
+// --- 6. 360-DEGREE OMNI-PAD CONTROLLER ---
+const omniPad = document.getElementById('omni-pad');
+const omniPuck = document.getElementById('omni-puck');
+
+const omniState = {
+  active: false,
+  pointerId: null,
+  vx: 0,
+  vy: 0
+};
+
+function updateOmniPadFromClient(clientX, clientY) {
+  const rect = omniPad.getBoundingClientRect();
+  const centerX = rect.left + rect.width / 2;
+  const centerY = rect.top + rect.height / 2;
+  const maxRadius = (rect.width / 2) - 18;
+
+  const dx = clientX - centerX;
+  const dy = clientY - centerY;
+  const dist = Math.hypot(dx, dy);
+
+  let clampedDx = dx;
+  let clampedDy = dy;
+  if (dist > maxRadius && dist > 0) {
+    clampedDx = (dx / dist) * maxRadius;
+    clampedDy = (dy / dist) * maxRadius;
+  }
+
+  omniPuck.style.transform = `translate3d(${clampedDx.toFixed(1)}px, ${clampedDy.toFixed(1)}px, 0px)`;
+
+  const normDist = Math.min(dist / maxRadius, 1);
+  const deadzone = 0.14;
+  if (normDist < deadzone) {
+    omniState.vx = 0;
+    omniState.vy = 0;
+  } else {
+    const adjusted = (normDist - deadzone) / (1 - deadzone);
+    const angle = Math.atan2(dy, dx);
+    omniState.vx = Math.cos(angle) * adjusted;
+    omniState.vy = Math.sin(angle) * adjusted;
+    state.aimAngle = angle;
+  }
+}
+
+function resetOmniPad() {
+  omniState.active = false;
+  omniState.pointerId = null;
+  omniState.vx = 0;
+  omniState.vy = 0;
+  omniPad.classList.remove('active');
+  omniPuck.style.transform = 'translate3d(0px, 0px, 0px)';
+}
+
+omniPad.addEventListener('pointerdown', (e) => {
+  e.preventDefault();
+  audio.unlock();
+  if (omniState.active) return;
+  omniState.active = true;
+  omniState.pointerId = e.pointerId;
+  omniPad.classList.add('active');
+  try { omniPad.setPointerCapture(e.pointerId); } catch (_) {}
+  updateOmniPadFromClient(e.clientX, e.clientY);
+});
+
+omniPad.addEventListener('pointermove', (e) => {
+  if (!omniState.active || e.pointerId !== omniState.pointerId) return;
+  e.preventDefault();
+  updateOmniPadFromClient(e.clientX, e.clientY);
+});
+
+omniPad.addEventListener('pointerup', (e) => {
+  if (e.pointerId === omniState.pointerId) resetOmniPad();
+});
+omniPad.addEventListener('pointercancel', (e) => {
+  if (e.pointerId === omniState.pointerId) resetOmniPad();
+});
+
+// Direct Canvas Tap/Aim Support
+canvas.addEventListener('pointerdown', (e) => {
+  if (state.mode !== 'PLAYING') return;
+  audio.unlock();
+  const rect = canvas.getBoundingClientRect();
+  const lx = ((e.clientX - rect.left) / rect.width) * W;
+  const ly = ((e.clientY - rect.top) / rect.height) * H;
+  const garhiCenterY = H * 0.34;
+  state.aimAngle = Math.atan2(ly - garhiCenterY, lx - W / 2);
+  fireArrowSalvo();
+});
+
+// Keyboard Shortcuts
+const keys = {};
+window.addEventListener('keydown', (e) => {
+  keys[e.code] = true;
+  if (state.mode === 'PLAYING') {
+    if (e.code === 'Space') {
+      e.preventDefault();
+      fireArrowSalvo();
+    } else if (e.code === 'ShiftLeft' || e.code === 'ShiftRight') {
+      e.preventDefault();
+      deployJathaSortie();
+    } else if (e.code === 'KeyR') {
+      triggerJaikaraRally();
+    }
+  }
+  if (e.code === 'Escape') {
+    if (!document.getElementById('codex-modal').classList.contains('hidden')) {
+      closeCodex();
+    } else if (state.mode === 'PLAYING') {
+      pauseGame();
+    } else if (state.mode === 'PAUSED') {
+      resumeGame();
+    }
+  }
+});
+window.addEventListener('keyup', (e) => {
+  keys[e.code] = false;
+});
+
+// --- 7. HISTORICAL TACTICAL ACTIONS ---
+function fireArrowSalvo() {
+  if (state.mode !== 'PLAYING' || state.volleyCooldown > 0) return;
+  audio.unlock();
+
+  if (state.arrows <= 0) {
+    showToast('QUIVERS EMPTY! USE JATHA SORTIE OR JAIKARA');
+    return;
+  }
+
+  const count = Math.min(5, state.arrows);
+  state.arrows -= count;
+  state.volleyCooldown = 0.42;
+  audio.playArrowSalvo();
+
+  const originX = W / 2;
+  const originY = H * 0.34;
+  const spread = 0.11;
+
+  for (let i = 0; i < count; i++) {
+    const off = (i - (count - 1) / 2) * spread;
+    const ang = state.aimAngle + off;
+    arrows.push({
+      x: originX + Math.cos(ang) * 28,
+      y: originY + Math.sin(ang) * 28,
+      vx: Math.cos(ang) * 540,
+      vy: Math.sin(ang) * 540,
+      angle: ang,
+      dmg: 38
+    });
+  }
+  updateHUD();
+}
+
+function deployJathaSortie() {
+  if (state.mode !== 'PLAYING' || state.sortieCooldown > 0 || jatha.active) return;
+  audio.unlock();
+  state.sortieCooldown = 9.0;
+  jatha.active = true;
+  jatha.timer = 6.5;
+  jatha.x = W / 2;
+  jatha.y = H * 0.48;
+  audio.playNagaraDrum(true);
+  document.getElementById('telemetry-mode').textContent = 'MODE: 5-SINGH JATHA';
+  showToast('FIVE-SINGH JATHA SORTIE DEPLOYED!');
+}
+
+function triggerJaikaraRally() {
+  if (state.mode !== 'PLAYING' || state.rallyCooldown > 0) return;
+  audio.unlock();
+  state.rallyCooldown = 12.0;
+  state.arrows = Math.min(120, state.arrows + 25);
+  state.garhiIntegrity = Math.min(100, state.garhiIntegrity + 12);
+  audio.playJaikaraCadence();
+  spawnParticles(W / 2, H * 0.34, '#fbbf24', 18);
+  addPopup(W / 2, H * 0.28, 'BOLE SO NIHAL! +25 ARROWS', '#fde047');
+  updateHUD();
+}
+
+// --- 8. WAVE SPAWNING & COMBAT LOGIC ---
+function setupWave(waveNum) {
+  const ch = CHAPTERS[state.selectedChapterIdx];
+  state.wave = waveNum;
+  state.maxWaves = ch.targetWaves;
+  state.waveEnemiesRemaining = 7 + waveNum * 4;
+  state.spawnTimer = 0.4;
+  updateHUD();
+  showToast(`${ch.code} • WAVE ${waveNum} OF ${state.maxWaves}`);
+}
+
+function spawnAttacker() {
+  const ch = CHAPTERS[state.selectedChapterIdx];
+  // Spawn from South, East, or West perimeter approaching the elevated Garhi
+  const side = Math.random();
+  let sx, sy;
+  if (side < 0.55) {
+    sx = 45 + Math.random() * (W - 90);
+    sy = H + 20;
+  } else if (side < 0.78) {
+    sx = -20;
+    sy = H * (0.45 + Math.random() * 0.45);
+  } else {
+    sx = W + 20;
+    sy = H * (0.45 + Math.random() * 0.45);
+  }
+
+  const isOfficer = state.waveEnemiesRemaining === 1 && state.wave === state.maxWaves;
+  const isLadder = !isOfficer && Math.random() < 0.28;
+
+  attackers.push({
+    x: sx,
+    y: sy,
+    kind: isOfficer ? 'officer' : isLadder ? 'ladder' : 'infantry',
+    label: isOfficer ? (ch.id === 4 ? 'NAHAR KHAN' : 'COMMANDER') : '',
+    hp: isOfficer ? 190 : isLadder ? 95 : 55,
+    maxHp: isOfficer ? 190 : isLadder ? 95 : 55,
+    speed: isOfficer ? 48 : isLadder ? 42 : 56 + Math.random() * 16,
+    hitFlash: 0,
+    attackTimer: 1.0
+  });
+}
+
+// --- 9. RENDER PUNJAB WINTER LANDSCAPE & CHAUDHRY BUDHI CHAND'S KACHI GARHI ---
+function drawBattlefieldScene() {
+  const ch = CHAPTERS[state.selectedChapterIdx];
+  const horizonY = Math.round(H * 0.16);
+
+  // 1. Crisp December Morning Sky & Distant Shivalik Foothills
+  const skyGrad = ctx.createLinearGradient(0, 0, 0, horizonY + 8);
+  skyGrad.addColorStop(0, '#476b8f');
+  skyGrad.addColorStop(0.6, '#93b2cc');
+  skyGrad.addColorStop(1, '#dbe6ee');
+  ctx.fillStyle = skyGrad;
+  ctx.fillRect(0, 0, W, horizonY + 8);
+
+  // Shivalik Hills Silhouette
+  ctx.fillStyle = '#64748b';
+  ctx.beginPath();
+  ctx.moveTo(0, horizonY);
+  ctx.lineTo(65, horizonY - 18);
+  ctx.lineTo(145, horizonY - 8);
+  ctx.lineTo(235, horizonY - 24);
+  ctx.lineTo(340, horizonY - 10);
+  ctx.lineTo(430, horizonY - 20);
+  ctx.lineTo(W, horizonY - 6);
+  ctx.lineTo(W, horizonY + 4);
+  ctx.lineTo(0, horizonY + 4);
+  ctx.closePath();
+  ctx.fill();
+
+  // 2. Winter Punjab Plains (or Swollen Sarsa River in Chapter 2)
+  if (ch.modeType === 'SARSA') {
+    const riverGrad = ctx.createLinearGradient(0, horizonY, 0, H);
+    riverGrad.addColorStop(0, '#1e3a5f');
+    riverGrad.addColorStop(0.5, '#2563eb');
+    riverGrad.addColorStop(1, '#172554');
+    ctx.fillStyle = riverGrad;
+    ctx.fillRect(0, horizonY, W, H - horizonY);
+
+    // Rushing Winter Current Ripples
+    ctx.strokeStyle = 'rgba(186, 230, 253, 0.35)';
+    ctx.lineWidth = 2;
+    for (let y = horizonY + 18; y < H; y += 26) {
+      const shift = Math.sin(performance.now() * 0.004 + y * 0.05) * 18;
+      ctx.beginPath();
+      ctx.moveTo(20 + shift, y);
+      ctx.lineTo(W - 20 + shift, y);
+      ctx.stroke();
+    }
+  } else {
+    const fieldGrad = ctx.createLinearGradient(0, horizonY, 0, H);
+    fieldGrad.addColorStop(0, '#8d7b5c');
+    fieldGrad.addColorStop(0.45, '#a18c66');
+    fieldGrad.addColorStop(1, '#78684c');
+    ctx.fillStyle = fieldGrad;
+    ctx.fillRect(0, horizonY, W, H - horizonY);
+
+    // Subtle Winter Mustard / Wheat Field Patches
+    ctx.fillStyle = 'rgba(161, 168, 68, 0.25)';
+    ctx.fillRect(16, horizonY + 25, 110, 75);
+    ctx.fillRect(W - 135, horizonY + 35, 115, 85);
+    ctx.fillRect(22, H - 135, 125, 95);
+  }
+
+  // 3. Elevated Mud-Brick Kachi Garhi (Fortified Haveli of Chaudhry Budhi Chand)
+  drawKachiGarhi();
+
+  // 4. Aim Sightline from Upper Parapet
+  if (state.mode === 'PLAYING' && !jatha.active) {
+    const gx = W / 2;
+    const gy = H * 0.34;
+    ctx.save();
+    ctx.strokeStyle = 'rgba(251, 191, 36, 0.42)';
+    ctx.lineWidth = 2;
+    ctx.setLineDash([6, 6]);
+    ctx.beginPath();
+    ctx.moveTo(gx, gy);
+    ctx.lineTo(gx + Math.cos(state.aimAngle) * 175, gy + Math.sin(state.aimAngle) * 175);
+    ctx.stroke();
+    ctx.restore();
+  }
+}
+
+function drawKachiGarhi() {
+  const gx = W / 2;
+  const gy = H * 0.34;
+  const gw = 196;
+  const gh = 118;
+
+  ctx.save();
+  ctx.translate(gx, gy);
+
+  // Ground Elevation Mound Shadow
+  ctx.fillStyle = 'rgba(28, 25, 23, 0.38)';
+  ctx.beginPath();
+  ctx.ellipse(0, 12, gw * 0.64, gh * 0.62, 0, 0, Math.PI * 2);
+  ctx.fill();
+
+  // Outer Mud-Brick Enclosure Walls
+  const mudGrad = ctx.createLinearGradient(-gw / 2, -gh / 2, gw / 2, gh / 2);
+  mudGrad.addColorStop(0, '#b48a5a');
+  mudGrad.addColorStop(0.5, '#9a7144');
+  mudGrad.addColorStop(1, '#78532d');
+
+  ctx.fillStyle = mudGrad;
+  ctx.strokeStyle = '#451a03';
+  ctx.lineWidth = 2.5;
+  ctx.beginPath();
+  ctx.roundRect(-gw / 2, -gh / 2, gw, gh, 8);
+  ctx.fill();
+  ctx.stroke();
+
+  // Corner Mud-Brick Bastions (Burj)
+  [[-gw / 2, -gh / 2], [gw / 2, -gh / 2], [-gw / 2, gh / 2], [gw / 2, gh / 2]].forEach(([bx, by]) => {
+    ctx.fillStyle = '#8c6239';
+    ctx.strokeStyle = '#451a03';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.arc(bx, by, 15, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+  });
+
+  // Inner Courtyard & Elevated Upper Terrace (Chaubara)
+  ctx.fillStyle = '#6b4927';
+  ctx.fillRect(-gw / 2 + 16, -gh / 2 + 16, gw - 32, gh - 32);
+
+  // Upper Terrace Command Post
+  ctx.fillStyle = '#c2996b';
+  ctx.strokeStyle = '#fef3c7';
+  ctx.lineWidth = 1.5;
+  ctx.fillRect(-44, -28, 88, 48);
+  ctx.strokeRect(-44, -28, 88, 48);
+
+  // Heavy Timber Main Gate (South Wall)
+  ctx.fillStyle = '#3e1f0d';
+  ctx.strokeStyle = '#d97706';
+  ctx.lineWidth = 2;
+  ctx.fillRect(-20, gh / 2 - 7, 40, 12);
+  ctx.strokeRect(-20, gh / 2 - 7, 40, 12);
+
+  // Kesri / Royal Blue Nishan Flag fluttering atop the Garhi
+  const wave = Math.sin(performance.now() * 0.008) * 3;
+  ctx.strokeStyle = '#fef3c7';
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.moveTo(0, -gh / 2);
+  ctx.lineTo(0, -gh / 2 - 30);
+  ctx.stroke();
+
+  ctx.fillStyle = '#f59e0b';
+  ctx.beginPath();
+  ctx.moveTo(0, -gh / 2 - 30);
+  ctx.lineTo(24, -gh / 2 - 23 + wave);
+  ctx.lineTo(0, -gh / 2 - 16);
+  ctx.closePath();
+  ctx.fill();
+
+  // Sikh Defenders on Parapets (Blue & Saffron Turbans)
+  const defenderPositions = [
+    [0, -8, '#f59e0b'],   // Guru Gobind Singh Ji on upper terrace
+    [-22, -4, '#1d4ed8'], // Panj Pyare / Sahibzade
+    [22, -4, '#1d4ed8'],
+    [-68, -32, '#1e3a8a'],
+    [68, -32, '#1e3a8a'],
+    [-68, 32, '#f59e0b'],
+    [68, 32, '#f59e0b'],
+    [-34, 46, '#1d4ed8'],
+    [34, 46, '#1d4ed8']
+  ];
+
+  defenderPositions.forEach(([dx, dy, turbanColor], idx) => {
+    if (idx > Math.ceil(state.defendersCount / 5)) return;
+    ctx.fillStyle = '#1e3a8a';
+    ctx.beginPath();
+    ctx.arc(dx, dy + 3, 5.5, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.fillStyle = turbanColor;
+    ctx.beginPath();
+    ctx.arc(dx, dy, 4.5, 0, Math.PI * 2);
+    ctx.fill();
+  });
+
+  ctx.restore();
+}
+
+function drawJathaSquad() {
+  if (!jatha.active) return;
+  ctx.save();
+  ctx.translate(jatha.x, jatha.y);
+
+  // Protective Khalsa Formation Ring
+  ctx.strokeStyle = 'rgba(251, 191, 36, 0.75)';
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.arc(0, 0, 28, 0, Math.PI * 2);
+  ctx.stroke();
+
+  // Five Singhs in V-formation
+  const offsets = [[0, -10], [-12, 0], [12, 0], [-18, 12], [18, 12]];
+  offsets.forEach(([ox, oy], i) => {
+    ctx.fillStyle = '#1e3a8a';
+    ctx.beginPath();
+    ctx.arc(ox, oy + 3, 6, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.fillStyle = i === 0 ? '#f59e0b' : '#2563eb';
+    ctx.beginPath();
+    ctx.arc(ox, oy, 5, 0, Math.PI * 2);
+    ctx.fill();
+  });
+
+  ctx.restore();
+}
+
+function drawAttackers() {
+  attackers.forEach(a => {
+    ctx.save();
+    ctx.translate(a.x, a.y);
+    if (a.hitFlash > 0) ctx.filter = 'brightness(2)';
+
+    // Shadow
+    ctx.fillStyle = 'rgba(0, 0, 0, 0.35)';
+    ctx.beginPath();
+    ctx.ellipse(0, 7, 10, 5, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Period Mughal / Hill-Chief Attire (Crimson/Olive Jama & Turban)
+    ctx.fillStyle = a.kind === 'officer' ? '#991b1b' : '#3f6212';
+    ctx.beginPath();
+    ctx.arc(0, 2, a.kind === 'officer' ? 9 : 7, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.fillStyle = a.kind === 'officer' ? '#fbbf24' : '#dc2626';
+    ctx.beginPath();
+    ctx.arc(0, -2, a.kind === 'officer' ? 6.5 : 5, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Scaling Ladder visual
+    if (a.kind === 'ladder') {
+      ctx.strokeStyle = '#d97706';
+      ctx.lineWidth = 2;
+      ctx.strokeRect(-4, -14, 8, 22);
+    }
+
+    // Officer Banner & HP Bar
+    if (a.kind === 'officer') {
+      ctx.filter = 'none';
+      ctx.fillStyle = '#0f172a';
+      ctx.fillRect(-26, -24, 52, 11);
+      ctx.fillStyle = '#fde047';
+      ctx.font = '800 8px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText(a.label, 0, -16);
+    }
+
+    if (a.hp < a.maxHp) {
+      ctx.filter = 'none';
+      const bw = 22;
+      ctx.fillStyle = 'rgba(0,0,0,0.8)';
+      ctx.fillRect(-bw / 2, -13, bw, 3.5);
+      ctx.fillStyle = '#ef4444';
+      ctx.fillRect(-bw / 2, -13, bw * clamp(a.hp / a.maxHp, 0, 1), 3.5);
+    }
+
+    ctx.restore();
+  });
+}
+
+// --- 10. ANIMATED CINEMATIC DOCUMENTARY RENDERER ---
+function drawCinematicCutscene() {
+  const ch = CHAPTERS[state.selectedChapterIdx];
+  const progress = clamp(state.cutsceneTimer / state.cutsceneDuration, 0, 1);
+
+  ctx.save();
+  // Subtle Ken Burns Documentary Camera Zoom & Pan
+  const scale = 1.0 + progress * 0.12;
+  const panX = (progress - 0.5) * -28;
+  ctx.translate(W / 2 + panX, H / 2);
+  ctx.scale(scale, scale);
+  ctx.translate(-W / 2, -H / 2);
+
+  drawBattlefieldScene();
+
+  // Silhouetted Historical Tableau in Foreground
+  const horizonY = H * 0.56;
+  ctx.fillStyle = 'rgba(15, 23, 42, 0.55)';
+  ctx.fillRect(0, horizonY, W, H - horizonY);
+
+  // Foreground Noble Sikh Defenders Watching Over the Winter Mist
+  [W * 0.25, W * 0.36, W * 0.5, W * 0.64, W * 0.75].forEach((sx, idx) => {
+    const sy = horizonY + 18 + (idx % 2) * 10;
+    // Dastar / Turban Silhouette
+    ctx.fillStyle = idx === 2 ? '#f59e0b' : '#1e3a8a';
+    ctx.beginPath();
+    ctx.arc(sx, sy - 16, idx === 2 ? 12 : 10, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Shoulders & Spear
+    ctx.fillStyle = '#0f172a';
+    ctx.beginPath();
+    ctx.ellipse(sx, sy + 12, 18, 22, 0, Math.PI, 0);
+    ctx.fill();
+
+    ctx.strokeStyle = '#cbd5e1';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(sx + 10, sy + 20);
+    ctx.lineTo(sx + 14, sy - 44);
+    ctx.stroke();
+  });
+
+  ctx.restore();
+
+  // Drifting Winter Mist Overlay
+  mistParticles.forEach(m => {
+    ctx.fillStyle = `rgba(241, 245, 249, ${m.alpha})`;
+    ctx.beginPath();
+    ctx.arc(m.x, m.y, m.radius, 0, Math.PI * 2);
+    ctx.fill();
+  });
+}
+
+// --- 11. MAIN SIMULATION UPDATE ---
+function update(dt) {
+  // Always drift winter mist
+  mistParticles.forEach(m => {
+    m.x += m.vx * dt;
+    m.y += m.vy * dt;
+    if (m.x > W + 40) m.x = -40;
+    if (m.y > H + 40) m.y = -40;
+  });
+
+  if (state.mode === 'CUTSCENE') {
+    state.cutsceneTimer += dt;
+    const pct = clamp((state.cutsceneTimer / state.cutsceneDuration) * 100, 0, 100);
+    document.getElementById('cs-progress-bar').style.width = `${pct}%`;
+    if (state.cutsceneTimer >= state.cutsceneDuration) {
+      beginChapterGameplay();
+    }
+    return;
+  }
+
+  if (state.mode !== 'PLAYING') return;
+
+  if (state.shakeTime > 0) state.shakeTime -= dt;
+  if (state.volleyCooldown > 0) state.volleyCooldown = Math.max(0, state.volleyCooldown - dt);
+  if (state.sortieCooldown > 0) state.sortieCooldown = Math.max(0, state.sortieCooldown - dt);
+  if (state.rallyCooldown > 0) state.rallyCooldown = Math.max(0, state.rallyCooldown - dt);
+  updateDeckUI();
+
+  // Keyboard directional aim or Jatha movement
+  let kx = 0, ky = 0;
+  if (keys['ArrowLeft'] || keys['KeyA']) kx -= 1;
+  if (keys['ArrowRight'] || keys['KeyD']) kx += 1;
+  if (keys['ArrowUp'] || keys['KeyW']) ky -= 1;
+  if (keys['ArrowDown'] || keys['KeyS']) ky += 1;
+  if (kx !== 0 || ky !== 0) {
+    state.aimAngle = Math.atan2(ky, kx);
+  }
+
+  // Update 5-Singh Jatha Sortie if active
+  if (jatha.active) {
+    jatha.timer -= dt;
+    jatha.slashTimer -= dt;
+    const mx = omniState.vx !== 0 ? omniState.vx : kx;
+    const my = omniState.vy !== 0 ? omniState.vy : ky;
+    jatha.x = clamp(jatha.x + mx * 210 * dt, 30, W - 30);
+    jatha.y = clamp(jatha.y + my * 210 * dt, H * 0.44, H - 30);
+
+    // Close-quarters Kirpan/Spear strikes against nearby attackers
+    for (let i = attackers.length - 1; i >= 0; i--) {
+      const a = attackers[i];
+      if (Math.hypot(a.x - jatha.x, a.y - jatha.y) < 38) {
+        a.hp -= 120 * dt;
+        a.hitFlash = 0.08;
+        if (jatha.slashTimer <= 0) {
+          audio.playSteelClash();
+          jatha.slashTimer = 0.25;
+        }
+        if (a.hp <= 0) {
+          spawnParticles(a.x, a.y, '#fbbf24', 10);
+          attackers.splice(i, 1);
+        }
+      }
+    }
+
+    if (jatha.timer <= 0) {
+      jatha.active = false;
+      document.getElementById('telemetry-mode').textContent = 'MODE: PARAPET';
+      showToast('JATHA RETURNED TO THE GARHI');
+    }
+  }
+
+  // Spawn Wave Attackers
+  if (state.waveEnemiesRemaining > 0) {
+    state.spawnTimer -= dt;
+    if (state.spawnTimer <= 0) {
+      spawnAttacker();
+      state.waveEnemiesRemaining -= 1;
+      state.spawnTimer = Math.max(0.75, 1.45 - state.wave * 0.18);
+    }
+  } else if (attackers.length === 0) {
+    // Advance Wave or Complete Chapter
+    if (state.wave < state.maxWaves) {
+      setupWave(state.wave + 1);
+    } else {
+      completeChapter(true);
+      return;
+    }
+  }
+
+  // Update Defender Arrows
+  for (let i = arrows.length - 1; i >= 0; i--) {
+    const ar = arrows[i];
+    ar.x += ar.vx * dt;
+    ar.y += ar.vy * dt;
+
+    let hit = false;
+    for (let j = attackers.length - 1; j >= 0; j--) {
+      const a = attackers[j];
+      if (Math.hypot(ar.x - a.x, ar.y - a.y) < 16) {
+        a.hp -= ar.dmg;
+        a.hitFlash = 0.08;
+        hit = true;
+        spawnParticles(ar.x, ar.y, '#fde047', 6);
+        if (a.hp <= 0) {
+          if (a.kind === 'officer') {
+            addPopup(a.x, a.y - 12, `${a.label} REPELLED!`, '#fde047');
+            audio.playNagaraDrum(true);
+          }
+          attackers.splice(j, 1);
+        }
+        break;
+      }
+    }
+
+    if (hit || ar.x < -20 || ar.x > W + 20 || ar.y < -20 || ar.y > H + 20) {
+      arrows.splice(i, 1);
+    }
+  }
+
+  // Update Besieging Attackers
+  const targetX = W / 2;
+  const targetY = H * 0.38;
+  for (let i = attackers.length - 1; i >= 0; i--) {
+    const a = attackers[i];
+    if (a.hitFlash > 0) a.hitFlash -= dt;
+
+    const ang = Math.atan2(targetY - a.y, targetX - a.x);
+    const dist = Math.hypot(targetX - a.x, targetY - a.y);
+
+    if (dist > 64) {
+      a.x += Math.cos(ang) * a.speed * dt;
+      a.y += Math.sin(ang) * a.speed * dt;
+    } else {
+      // Attacking the Garhi Wall / Gate
+      a.attackTimer -= dt;
+      if (a.attackTimer <= 0) {
+        a.attackTimer = 1.25;
+        const dmg = a.kind === 'ladder' ? 7 : a.kind === 'officer' ? 9 : 4;
+        state.garhiIntegrity = Math.max(0, state.garhiIntegrity - dmg);
+        state.shakeTime = 0.16;
+        state.shakeIntensity = 4;
+        audio.playNagaraDrum(false);
+        updateHUD();
+
+        if (state.garhiIntegrity <= 0) {
+          completeChapter(false);
+          return;
+        }
+      }
+    }
+  }
+
+  // Update Particles & Popups
+  for (let i = particles.length - 1; i >= 0; i--) {
+    const p = particles[i];
+    p.x += p.vx * dt;
+    p.y += p.vy * dt;
+    p.life -= dt;
+    if (p.life <= 0) particles.splice(i, 1);
+  }
+
+  for (let i = floatingPopups.length - 1; i >= 0; i--) {
+    const fp = floatingPopups[i];
+    fp.y -= 34 * dt;
+    fp.life -= dt;
+    if (fp.life <= 0) floatingPopups.splice(i, 1);
+  }
+}
+
+function spawnParticles(x, y, color, count = 10) {
+  for (let i = 0; i < count; i++) {
+    const ang = Math.random() * Math.PI * 2;
+    const spd = 30 + Math.random() * 90;
+    particles.push({
+      x, y,
+      vx: Math.cos(ang) * spd,
+      vy: Math.sin(ang) * spd,
+      radius: 2 + Math.random() * 2.5,
+      color,
+      life: 0.35,
+      maxLife: 0.35
+    });
+  }
+}
+
+function addPopup(x, y, text, color = '#fde047') {
+  floatingPopups.push({ x, y, text, color, life: 0.9 });
+}
+
+function showToast(msg) {
+  const banner = document.getElementById('toast-banner');
+  document.getElementById('toast-text').textContent = msg;
+  banner.style.opacity = '1';
+  clearTimeout(banner._timer);
+  banner._timer = setTimeout(() => {
+    banner.style.opacity = '0';
+  }, 1500);
+}
+
+// --- 12. RENDER FRAME ---
+function render() {
+  ctx.save();
+
+  if (state.shakeTime > 0) {
+    const dx = (Math.random() - 0.5) * state.shakeIntensity * 2;
+    const dy = (Math.random() - 0.5) * state.shakeIntensity * 2;
+    ctx.translate(dx, dy);
+  }
+
+  if (state.mode === 'CUTSCENE') {
+    drawCinematicCutscene();
+    ctx.restore();
+    return;
+  }
+
+  drawBattlefieldScene();
+  drawAttackers();
+  drawJathaSquad();
+
+  // Render Arrows
+  arrows.forEach(ar => {
+    ctx.save();
+    ctx.translate(ar.x, ar.y);
+    ctx.rotate(ar.angle);
+    ctx.strokeStyle = '#fef08a';
+    ctx.lineWidth = 2.2;
+    ctx.beginPath();
+    ctx.moveTo(-10, 0);
+    ctx.lineTo(10, 0);
+    ctx.stroke();
+
+    ctx.fillStyle = '#38bdf8';
+    ctx.beginPath();
+    ctx.moveTo(12, 0);
+    ctx.lineTo(6, -3);
+    ctx.lineTo(6, 3);
+    ctx.closePath();
+    ctx.fill();
+    ctx.restore();
+  });
+
+  // Winter Mist
+  mistParticles.forEach(m => {
+    ctx.fillStyle = `rgba(241, 245, 249, ${m.alpha})`;
+    ctx.beginPath();
+    ctx.arc(m.x, m.y, m.radius, 0, Math.PI * 2);
+    ctx.fill();
+  });
+
+  // Particles
+  particles.forEach(p => {
+    ctx.save();
+    ctx.globalAlpha = Math.max(0, p.life / p.maxLife);
+    ctx.fillStyle = p.color;
+    ctx.beginPath();
+    ctx.arc(p.x, p.y, p.radius, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+  });
+
+  // Floating Popups
+  floatingPopups.forEach(fp => {
+    ctx.save();
+    ctx.globalAlpha = Math.min(1, fp.life * 1.5);
+    ctx.font = '800 12px Plus Jakarta Sans, sans-serif';
+    ctx.textAlign = 'center';
+    ctx.strokeStyle = '#090d16';
+    ctx.lineWidth = 3.5;
+    ctx.strokeText(fp.text, fp.x, fp.y);
+    ctx.fillStyle = fp.color;
+    ctx.fillText(fp.text, fp.x, fp.y);
+    ctx.restore();
+  });
+
+  ctx.restore();
+}
+
+// --- 13. UI & CHAPTER FLOW ---
+function updateHUD() {
+  const ch = CHAPTERS[state.selectedChapterIdx];
+  document.getElementById('hud-chapter-tag').textContent = `${ch.code} • ${ch.modeType}`;
+  document.getElementById('hud-integrity-bar').style.width = `${state.garhiIntegrity}%`;
+  document.getElementById('hud-integrity-pct').textContent = `${state.garhiIntegrity}%`;
+  document.getElementById('hud-arrows').textContent = state.arrows;
+  document.getElementById('hud-defenders').textContent = state.defendersCount;
+  document.getElementById('hud-obj-label').textContent = ch.objectiveLabel;
+  document.getElementById('hud-obj-val').textContent = `${state.wave}/${state.maxWaves}`;
+}
+
+function updateDeckUI() {
+  const vBtn = document.getElementById('btn-volley');
+  const vBar = document.getElementById('volley-cd-bar');
+  if (state.volleyCooldown > 0) {
+    vBtn.disabled = true;
+    vBar.style.height = `${Math.round((state.volleyCooldown / 0.42) * 100)}%`;
+  } else {
+    vBtn.disabled = false;
+    vBar.style.height = '0%';
+  }
+
+  const sBtn = document.getElementById('btn-sortie');
+  const sBar = document.getElementById('sortie-cd-bar');
+  const sStat = document.getElementById('sortie-status');
+  if (state.sortieCooldown > 0) {
+    sBtn.disabled = true;
+    sBar.style.height = `${Math.round((state.sortieCooldown / 9.0) * 100)}%`;
+    sStat.textContent = `${Math.ceil(state.sortieCooldown)}s`;
+  } else {
+    sBtn.disabled = false;
+    sBar.style.height = '0%';
+    sStat.textContent = '5 SINGHS';
+  }
+}
+
+function startChapterCutscene(idx) {
+  audio.unlock();
+  syncCanvasResolution();
+  resetOmniPad();
+
+  state.selectedChapterIdx = idx;
+  const ch = CHAPTERS[idx];
+  state.mode = 'CUTSCENE';
+  state.cutsceneTimer = 0;
+
+  audio.setDroneActive(true);
+
+  document.getElementById('cs-chapter-badge').textContent = `DOCUMENTARY FILM • ${ch.code}`;
+  const evEl = document.getElementById('cs-evidence-badge');
+  evEl.textContent = ch.evidenceText;
+  evEl.className = `${ch.evidenceClass === 'CONFIRMED' ? 'ev-confirmed' : ch.evidenceClass === 'DISPUTED' ? 'ev-disputed' : 'ev-traditional'} px-2 py-0.5 rounded-full text-[9px] font-extrabold uppercase tracking-wider`;
+  document.getElementById('cs-title').textContent = ch.title;
+  document.getElementById('cs-source-tag').textContent = ch.sourceTag;
+  document.getElementById('cs-gurmukhi').textContent = ch.gurmukhi;
+  document.getElementById('cs-narration').textContent = ch.narration;
+  document.getElementById('cs-progress-bar').style.width = '0%';
+
+  document.getElementById('menu-overlay').classList.add('hidden');
+  document.getElementById('pause-overlay').classList.add('hidden');
+  document.getElementById('end-overlay').classList.add('hidden');
+  document.getElementById('top-hud').classList.add('hidden');
+  document.getElementById('cutscene-hud').classList.remove('hidden');
+}
+
+function beginChapterGameplay() {
+  audio.unlock();
+  syncCanvasResolution();
+  resetOmniPad();
+
+  const ch = CHAPTERS[state.selectedChapterIdx];
+  state.mode = 'PLAYING';
+  state.garhiIntegrity = 100;
+  state.arrows = 120;
+  state.defendersCount = ch.id >= 6 ? 12 : ch.id === 5 ? 24 : 40;
+  state.volleyCooldown = 0;
+  state.sortieCooldown = 0;
+  state.rallyCooldown = 0;
+  jatha.active = false;
+
+  attackers = [];
+  arrows = [];
+  particles = [];
+  floatingPopups = [];
+
+  audio.setDroneActive(false);
+  audio.playNagaraDrum(true);
+
+  document.getElementById('cutscene-hud').classList.add('hidden');
+  document.getElementById('menu-overlay').classList.add('hidden');
+  document.getElementById('pause-overlay').classList.add('hidden');
+  document.getElementById('end-overlay').classList.add('hidden');
+  document.getElementById('top-hud').classList.remove('hidden');
+
+  setupWave(1);
+}
+
+function completeChapter(success) {
+  resetOmniPad();
+  state.mode = success ? 'VICTORY' : 'DEFEAT';
+  const ch = CHAPTERS[state.selectedChapterIdx];
+
+  document.getElementById('top-hud').classList.add('hidden');
+  document.getElementById('end-overlay').classList.remove('hidden');
+
+  const badge = document.getElementById('end-ev-badge');
+  badge.textContent = ch.evidenceText;
+  badge.className = `${ch.evidenceClass === 'CONFIRMED' ? 'ev-confirmed' : 'ev-traditional'} inline-block px-3 py-0.5 rounded-full text-[10px] font-extrabold uppercase tracking-wider mb-2`;
+
+  document.getElementById('end-title').textContent = success ? `${ch.code} COMPLETE` : 'PARAPET BREACHED';
+  document.getElementById('end-summary').textContent = success ? ch.summary : 'The mud-brick perimeter was overwhelmed before the historical objective was completed.';
+  document.getElementById('stat-chapter').textContent = `${ch.code}: ${ch.title}`;
+  document.getElementById('stat-arrows').textContent = String(state.arrows);
+}
+
+function pauseGame() {
+  if (state.mode !== 'PLAYING') return;
+  resetOmniPad();
+  state.mode = 'PAUSED';
+  document.getElementById('pause-overlay').classList.remove('hidden');
+}
+
+function resumeGame() {
+  if (state.mode !== 'PAUSED') return;
+  state.mode = 'PLAYING';
+  lastFrameTime = performance.now();
+  document.getElementById('pause-overlay').classList.add('hidden');
+}
+
+function returnToMenu() {
+  resetOmniPad();
+  audio.setDroneActive(false);
+  state.mode = 'MENU';
+  document.getElementById('top-hud').classList.add('hidden');
+  document.getElementById('cutscene-hud').classList.add('hidden');
+  document.getElementById('pause-overlay').classList.add('hidden');
+  document.getElementById('end-overlay').classList.add('hidden');
+  document.getElementById('menu-overlay').classList.remove('hidden');
+}
+
+// --- 14. POPULATE CHAPTER LIST & 15-SECTION (A–O) CODEX ---
+function renderChapterSelector() {
+  const listEl = document.getElementById('chapter-list');
+  listEl.innerHTML = '';
+  CHAPTERS.forEach((ch, idx) => {
+    const selected = idx === state.selectedChapterIdx;
+    const btn = document.createElement('button');
+    btn.className = `w-full text-left p-2.5 rounded-xl border transition flex items-center justify-between ${
+      selected ? 'bg-amber-500/20 border-amber-400' : 'bg-slate-950/90 border-slate-800 hover:border-slate-600'
+    }`;
+    btn.innerHTML = `
+      <div>
+        <div class="text-xs font-extrabold text-white">${ch.code}: ${ch.title}</div>
+        <div class="text-[10px] text-slate-400 font-semibold">${ch.dateLabel}</div>
+      </div>
+      <span class="text-amber-300 text-xs font-black">${selected ? '●' : '○'}</span>
+    `;
+    btn.addEventListener('click', () => {
+      audio.unlock();
+      state.selectedChapterIdx = idx;
+      renderChapterSelector();
+    });
+    listEl.appendChild(btn);
+  });
+}
+
+let activeCodexIdx = 0;
+
+function renderCodex(sectionIdx = 0) {
+  activeCodexIdx = sectionIdx;
+  const tabsEl = document.getElementById('codex-tabs');
+  const bodyEl = document.getElementById('codex-body');
+
+  tabsEl.innerHTML = '';
+  CODEX_SECTIONS.forEach((sec, idx) => {
+    const active = idx === activeCodexIdx;
+    const tab = document.createElement('button');
+    tab.className = `px-2.5 py-1 rounded-lg text-xs font-extrabold whitespace-nowrap transition ${
+      active ? 'bg-amber-500 text-slate-950 shadow' : 'bg-slate-900 text-slate-300 border border-slate-700 hover:border-amber-400/50'
+    }`;
+    tab.textContent = `Sec ${sec.code}`;
+    tab.addEventListener('click', () => renderCodex(idx));
+    tabsEl.appendChild(tab);
+  });
+
+  const sec = CODEX_SECTIONS[activeCodexIdx];
+  bodyEl.innerHTML = `
+    <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-slate-800">
+      <h2 class="epic-title text-base sm:text-lg font-bold text-amber-300">${sec.title}</h2>
+      <span class="${sec.badgeClass} px-2.5 py-0.5 rounded-full text-[10px] font-extrabold uppercase">${sec.badgeText}</span>
+    </div>
+    <div class="space-y-3 text-slate-200">${sec.html}</div>
+  `;
+  bodyEl.scrollTop = 0;
+}
+
+let previousModeBeforeCodex = 'MENU';
+
+function openCodex(sectionIdx = 0) {
+  audio.unlock();
+  if (state.mode === 'PLAYING') {
+    pauseGame();
+    previousModeBeforeCodex = 'PAUSED';
+  } else {
+    previousModeBeforeCodex = state.mode;
+  }
+  audio.setDroneActive(true);
+  renderCodex(sectionIdx);
+  document.getElementById('codex-modal').classList.remove('hidden');
+}
+
+function closeCodex() {
+  document.getElementById('codex-modal').classList.add('hidden');
+  if (previousModeBeforeCodex !== 'CUTSCENE') {
+    audio.setDroneActive(false);
+  }
+}
+
+// --- 15. BIND UI CONTROLS ---
+document.getElementById('btn-launch-chapter').addEventListener('click', () => beginChapterGameplay());
+document.getElementById('btn-watch-doc').addEventListener('click', () => startChapterCutscene(state.selectedChapterIdx));
+document.getElementById('btn-skip-cutscene').addEventListener('click', () => beginChapterGameplay());
+
+document.getElementById('btn-volley').addEventListener('pointerdown', (e) => {
+  e.preventDefault();
+  fireArrowSalvo();
+});
+document.getElementById('btn-sortie').addEventListener('pointerdown', (e) => {
+  e.preventDefault();
+  deployJathaSortie();
+});
+document.getElementById('btn-rally').addEventListener('click', triggerJaikaraRally);
+
+document.getElementById('btn-open-codex-main').addEventListener('click', () => openCodex(0));
+document.getElementById('btn-open-codex-hud').addEventListener('click', () => openCodex(0));
+document.getElementById('btn-codex-deck').addEventListener('click', () => openCodex(0));
+document.getElementById('btn-codex-pause').addEventListener('click', () => openCodex(0));
+document.getElementById('btn-end-codex').addEventListener('click', () => openCodex(0));
+document.getElementById('btn-close-codex').addEventListener('click', closeCodex);
+
+document.getElementById('btn-pause').addEventListener('click', () => {
+  if (state.mode === 'PLAYING') pauseGame();
+  else if (state.mode === 'PAUSED') resumeGame();
+});
+document.getElementById('btn-resume').addEventListener('click', resumeGame);
+document.getElementById('btn-restart-chapter').addEventListener('click', () => beginChapterGameplay());
+document.getElementById('btn-main-menu').addEventListener('click', returnToMenu);
+document.getElementById('btn-end-menu').addEventListener('click', returnToMenu);
+
+document.getElementById('btn-next-chapter').addEventListener('click', () => {
+  const nextIdx = (state.selectedChapterIdx + 1) % CHAPTERS.length;
+  startChapterCutscene(nextIdx);
+});
+
+document.getElementById('btn-audio').addEventListener('click', (e) => {
+  audio.unlock();
+  const muted = audio.toggleMute();
+  e.currentTarget.textContent = muted ? '🔇' : '🔊';
+});
+
+// --- 16. MAIN 60FPS ANIMATION LOOP ---
+let lastFrameTime = performance.now();
+function gameLoop(now) {
+  const dt = Math.min((now - lastFrameTime) / 1000, 0.05);
+  lastFrameTime = now;
+
+  update(dt);
+  render();
+  requestAnimationFrame(gameLoop);
+}
+
+window.onload = function () {
+  syncCanvasResolution();
+  initWinterMist();
+  renderChapterSelector();
+  renderCodex(0);
+  lastFrameTime = performance.now();
+  requestAnimationFrame(gameLoop);
+};
+</script>
+</body>
+</html>
